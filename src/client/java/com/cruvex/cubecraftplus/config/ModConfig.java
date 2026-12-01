@@ -15,6 +15,12 @@ public class ModConfig {
 
     public CubeSocketConfig cubeSocket = new CubeSocketConfig();
 
+    public ItemCooldownsConfig itemCooldowns = new ItemCooldownsConfig();
+
+    public static class ItemCooldownsConfig {
+        public boolean enabled = true;
+    }
+
     public static class UpdateCheckConfig {
         public boolean enabled = true;
     }
@@ -49,6 +55,7 @@ public class ModConfig {
         if (chestFinder == null) chestFinder = new ChestFinderConfig();
         if (updateCheck == null) updateCheck = new UpdateCheckConfig();
         if (cubeSocket == null) cubeSocket = new CubeSocketConfig();
+        if (itemCooldowns == null) itemCooldowns = new ItemCooldownsConfig();
 
         if (autoVote == null) autoVote = new AutoVoteConfig();
         if (autoVote.slots == null) autoVote.slots = new HashMap<>();
