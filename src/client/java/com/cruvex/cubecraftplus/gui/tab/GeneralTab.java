@@ -29,6 +29,11 @@ public class GeneralTab extends ConfigTab {
                 }));
         list.addBig(highlight);
 
+        ModConfig.ItemCooldownsConfig itemCooldowns = config.itemCooldowns;
+        list.addHeader(Component.translatable(LANG_PREFIX + "itemcooldowns.title"));
+        list.addBig(toggle(LANG_PREFIX + "itemcooldowns", LANG_PREFIX + "itemcooldowns.tooltip",
+                itemCooldowns.enabled, value -> itemCooldowns.enabled = value));
+
         ModConfig.UpdateCheckConfig updateCheck = config.updateCheck;
         list.addHeader(Component.translatable(LANG_PREFIX + "update.title"));
         list.addBig(toggle(LANG_PREFIX + "update", LANG_PREFIX + "update.tooltip",
