@@ -71,7 +71,7 @@ public class FriendMessagesScreen extends Screen {
 
     @Override
     protected void setInitialFocus() {
-        setInitialFocus(reply);
+        if (reply.active) setInitialFocus(reply);
     }
 
     @Override
@@ -89,7 +89,10 @@ public class FriendMessagesScreen extends Screen {
 
     private void updateReply() {
         boolean online = isFriendOnline();
+        // Inactive widgets can't be clicked or tabbed to
+        reply.active = online;
         reply.setEditable(online);
+        if (!online && getFocused() == reply) setFocused(null);
         sendButton.active = online && !reply.getValue().isBlank();
         String hint = online ? "cubecraftplus.friends.message" : "cubecraftplus.friends.history.offline";
         reply.setHint(Component.translatable(hint, friend.name()).withStyle(ChatFormatting.DARK_GRAY));
