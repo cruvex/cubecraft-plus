@@ -76,7 +76,7 @@
         "aliases": [
             "ss"
         ],
-        "active": false,
+        "active": true,
         "scoreType": "medals",
         "shouldTrack": true,
         "hasPreLobby": false,
@@ -221,5 +221,18 @@
         "shouldTrack": false,
         "hasPreLobby": false,
         "enabledFlags": 144
+    },
+    {
+        "id": 17,
+        "name": "snowdown",
+        "displayName": "Snowdown",
+        "aliases": [
+            "sd"
+        ],
+        "active": true,
+        "scoreType": "wins",
+        "shouldTrack": true,
+        "hasPreLobby": false,
+        "enabledFlags": 1032
     }
 ]
