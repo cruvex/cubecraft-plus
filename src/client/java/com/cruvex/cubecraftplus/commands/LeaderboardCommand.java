@@ -1,7 +1,7 @@
 package com.cruvex.cubecraftplus.commands;
 
 import com.cruvex.cubecraftplus.CubeCraftPlusClient;
-import com.cruvex.cubecraftplus.cubepanion.CubepanionAPI;
+import com.cruvex.cubecraftplus.api.CubeCraftPlusAPI;
 import com.cruvex.cubecraftplus.game.Game;
 import com.cruvex.cubecraftplus.game.GameManager;
 import com.cruvex.cubecraftplus.game.GameRegistry;
@@ -95,7 +95,7 @@ public class LeaderboardCommand {
             return 1;
         }
 
-        CubepanionAPI.getInstance().getPlayerLeaderboard(player)
+        CubeCraftPlusAPI.getInstance().getPlayerLeaderboard(player)
                 .thenAcceptAsync(lb -> {
                     Component response = displayPlayerLeaderboards(player, lb);
                     Minecraft.getInstance().execute(() -> ctx.getSource().sendFeedback(response));
@@ -127,7 +127,7 @@ public class LeaderboardCommand {
             return 1;
         }
 
-        CubepanionAPI.getInstance().batch(game, players)
+        CubeCraftPlusAPI.getInstance().batch(game, players)
                 .thenAcceptAsync(rows -> {
                     Component response = displayBatchLeaderboard(game, rows);
                     Minecraft.getInstance().execute(() -> ctx.getSource().sendFeedback(response));
@@ -150,7 +150,7 @@ public class LeaderboardCommand {
         }
 
         int upper = Math.min(200, start + 9);
-        CubepanionAPI.getInstance().getLeaderboard(game, start, upper)
+        CubeCraftPlusAPI.getInstance().getLeaderboard(game, start, upper)
                 .thenAcceptAsync(lb -> {
                     Component response = displayGameLeaderboard(game, start, upper, lb);
                     Minecraft.getInstance().execute(() -> ctx.getSource().sendFeedback(response));
