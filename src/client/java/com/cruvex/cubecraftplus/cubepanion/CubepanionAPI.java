@@ -5,10 +5,8 @@ import com.cruvex.cubecraftplus.autovote.AutoVoteConfiguration;
 import com.cruvex.cubecraftplus.chestfinder.ChestLocation;
 import com.cruvex.cubecraftplus.debug.Debug;
 import com.cruvex.cubecraftplus.game.Game;
-import com.cruvex.cubecraftplus.leaderboard.Leaderboard;
 import com.cruvex.cubecraftplus.leaderboard.LeaderboardConfiguration;
 import com.cruvex.cubecraftplus.leaderboard.LeaderboardRow;
-import com.cruvex.cubecraftplus.leaderboard.PlayerLeaderboard;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import org.jetbrains.annotations.Nullable;
@@ -35,12 +33,9 @@ public class CubepanionAPI {
             "https://raw.githubusercontent.com/Fesaa/Cubepanion/refs/heads/main/config/auto_vote.json";
 
     private static final TypeToken<List<Game>> GAMES = new TypeToken<>() {};
-    private static final TypeToken<List<LeaderboardRow>> LEADERBOARD_ROWS = new TypeToken<>() {};
     private static final TypeToken<List<AutoVoteConfiguration>> AUTO_VOTE_CONFIGS = new TypeToken<>() {};
     private static final TypeToken<List<ChestLocation>> CHEST_LOCATIONS = new TypeToken<>() {};
     private static final TypeToken<LeaderboardConfiguration> LEADERBOARD_CONFIG = TypeToken.get(LeaderboardConfiguration.class);
-    private static final TypeToken<Leaderboard> LEADERBOARD = TypeToken.get(Leaderboard.class);
-    private static final TypeToken<PlayerLeaderboard> PLAYER_LEADERBOARD = TypeToken.get(PlayerLeaderboard.class);
 
     private static final HttpClient client = HttpClient.newHttpClient();
     private static final Gson gson = new Gson();
@@ -73,15 +68,6 @@ public class CubepanionAPI {
         return get(BASE_URL + "/Chests", CHEST_LOCATIONS);
     }
 
-    public CompletableFuture<Leaderboard> getLeaderboard(Game game, int lower, int upper) {
-        return get(String.format("%s/Leaderboard/game/%s?lower=%s&upper=%s",
-                BASE_URL_V2, game.name(), lower, upper), LEADERBOARD);
-    }
-
-    public CompletableFuture<PlayerLeaderboard> getPlayerLeaderboard(String name) {
-        return get(BASE_URL_V2 + "/Leaderboard/player/" + name, PLAYER_LEADERBOARD);
-    }
-
     public CompletableFuture<Void> submit(Game game, List<LeaderboardRow> entries, String playerUuid) {
         String json = gson.toJson(new Submission(playerUuid, game.id(), entries));
         HttpRequest request = request(BASE_URL_V2 + "/Leaderboard")
@@ -94,18 +80,6 @@ public class CubepanionAPI {
 
         // 202, not 200: submissions are queued
         return send(request, 202).thenAccept(body -> {});
-    }
-
-    public CompletableFuture<List<LeaderboardRow>> batch(Game game, List<String> players) {
-        String json = gson.toJson(new BatchRequest(game.name(), players));
-        HttpRequest request = request(BASE_URL + "/Leaderboard/batch")
-                .POST(HttpRequest.BodyPublishers.ofString(json))
-                .build();
-
-        return send(request, 200).thenApply(body -> {
-            List<LeaderboardRow> rows = parse(body, LEADERBOARD_ROWS);
-            return rows == null ? List.<LeaderboardRow>of() : rows;
-        });
     }
 
     private <T> CompletableFuture<T> get(String url, TypeToken<T> type) {
@@ -142,6 +116,4 @@ public class CubepanionAPI {
     }
 
     private record Submission(String uuid, int gameId, List<LeaderboardRow> entries) {}
-
-    private record BatchRequest(String game, List<String> players) {}
 }
