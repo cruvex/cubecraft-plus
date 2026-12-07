@@ -17,6 +17,7 @@ import com.cruvex.cubecraftplus.game.CubeCraftManager;
 import com.cruvex.cubecraftplus.game.CubeEvents;
 import com.cruvex.cubecraftplus.game.GameManager;
 import com.cruvex.cubecraftplus.game.GameRegistry;
+import com.cruvex.cubecraftplus.game.ItemCooldowns;
 import com.cruvex.cubecraftplus.keybinds.KeyBindManager;
 import com.cruvex.cubecraftplus.leaderboard.LeaderboardSubmitManager;
 import com.cruvex.cubecraftplus.update.UpdateChecker;
@@ -50,6 +51,7 @@ public class CubeCraftPlusClient implements ClientModInitializer {
         ChestFinderManager.getInstance().init();
         CubeCraftManager.getInstance().init();
         GameManager.getInstance().init();
+        ItemCooldowns.init();
         // After the managers, so a signal is logged with the game they just concluded
         SignalProbe.getInstance().init();
         MenuProbe.getInstance().init();
