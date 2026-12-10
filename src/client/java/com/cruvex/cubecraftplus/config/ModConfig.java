@@ -17,6 +17,29 @@ public class ModConfig {
 
     public ItemCooldownsConfig itemCooldowns = new ItemCooldownsConfig();
 
+    public PartySplitConfig partySplit = new PartySplitConfig();
+
+    /** What happens when the party lands on more than one team. */
+    public static class PartySplitConfig {
+        public Action action = Action.WARN;
+
+        public MapChoice map = MapChoice.RANDOM;
+
+        public enum Action {
+            NOTHING,
+            WARN,
+            /** Party owner only; members get the warning. */
+            REQUEUE
+        }
+
+        public enum MapChoice {
+            RANDOM,
+            FIRST,
+            /** Opens /playagain maps and leaves the pick to the player. */
+            MENU
+        }
+    }
+
     public static class ItemCooldownsConfig {
         public boolean enabled = true;
     }
@@ -56,6 +79,9 @@ public class ModConfig {
         if (updateCheck == null) updateCheck = new UpdateCheckConfig();
         if (cubeSocket == null) cubeSocket = new CubeSocketConfig();
         if (itemCooldowns == null) itemCooldowns = new ItemCooldownsConfig();
+        if (partySplit == null) partySplit = new PartySplitConfig();
+        if (partySplit.action == null) partySplit.action = PartySplitConfig.Action.WARN;
+        if (partySplit.map == null) partySplit.map = PartySplitConfig.MapChoice.RANDOM;
 
         if (autoVote == null) autoVote = new AutoVoteConfig();
         if (autoVote.slots == null) autoVote.slots = new HashMap<>();

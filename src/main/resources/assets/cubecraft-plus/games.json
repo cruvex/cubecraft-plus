@@ -43,7 +43,7 @@
         "scoreType": "wins",
         "mode": "team",
         "flags": [
-            
+            "pre_lobby"
         ]
     },
     {
@@ -118,7 +118,8 @@
         "scoreType": "wins",
         "mode": "team",
         "flags": [
-            "cooldowns"
+            "cooldowns",
+            "pre_lobby"
         ]
     },
     {

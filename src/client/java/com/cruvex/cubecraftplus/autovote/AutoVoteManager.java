@@ -7,6 +7,7 @@ import com.cruvex.cubecraftplus.debug.SignalProbe;
 import com.cruvex.cubecraftplus.game.CubeCraftManager;
 import com.cruvex.cubecraftplus.game.CubeEvents;
 import com.cruvex.cubecraftplus.game.GameManager;
+import com.cruvex.cubecraftplus.party.PartySplitManager;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -207,6 +208,7 @@ public class AutoVoteManager {
         ClientPacketListener connection = client.getConnection();
         VoteMenuView menu = MenuTracker.getInstance().view();
         if (connection == null || menu == null || !MenuTracker.getInstance().isHidden(menu.containerId())) return;
+        if (PartySplitManager.getInstance().hidesMenus()) return;
 
         log("closing menu '{}', which opened after the run had ended", menu.title());
         connection.send(new ServerboundContainerClosePacket(menu.containerId()));
