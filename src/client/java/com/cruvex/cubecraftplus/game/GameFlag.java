@@ -6,6 +6,8 @@ import java.util.Locale;
 public enum GameFlag {
     /** The game drops the client straight in, with no cages or pre-game lobby. */
     NO_PRE_GAME_STATE,
+    /** Everyone waits together in a lobby before being moved to their cages. */
+    PRE_LOBBY,
     /** Items with a server-side cooldown the server doesn't show, see {@link ItemCooldowns}. */
     COOLDOWNS;
 

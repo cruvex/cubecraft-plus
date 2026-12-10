@@ -20,6 +20,8 @@ import com.cruvex.cubecraftplus.game.GameRegistry;
 import com.cruvex.cubecraftplus.game.ItemCooldowns;
 import com.cruvex.cubecraftplus.keybinds.KeyBindManager;
 import com.cruvex.cubecraftplus.leaderboard.LeaderboardSubmitManager;
+import com.cruvex.cubecraftplus.party.PartyManager;
+import com.cruvex.cubecraftplus.party.PartySplitManager;
 import com.cruvex.cubecraftplus.update.UpdateChecker;
 import net.fabricmc.api.ClientModInitializer;
 import org.slf4j.Logger;
@@ -52,6 +54,8 @@ public class CubeCraftPlusClient implements ClientModInitializer {
         CubeCraftManager.getInstance().init();
         GameManager.getInstance().init();
         ItemCooldowns.init();
+        PartyManager.getInstance().init();
+        PartySplitManager.getInstance().init();
         // After the managers, so a signal is logged with the game they just concluded
         SignalProbe.getInstance().init();
         MenuProbe.getInstance().init();

@@ -3,6 +3,7 @@ package com.cruvex.cubecraftplus.mixins;
 import com.cruvex.cubecraftplus.autovote.AutoVoteManager;
 import com.cruvex.cubecraftplus.autovote.MenuTracker;
 import com.cruvex.cubecraftplus.debug.MenuProbe;
+import com.cruvex.cubecraftplus.party.PartySplitManager;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.game.ClientboundContainerClosePacket;
 import net.minecraft.network.protocol.game.ClientboundContainerSetContentPacket;
@@ -13,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Feeds {@link MenuTracker} and hides silent votes' menus; every inject sits past the thread handoff, so runs once. */
+/** Feeds {@link MenuTracker} and hides silent votes' and re-queues' menus; every inject sits past the thread handoff, so runs once. */
 @Mixin(ClientPacketListener.class)
 public class MenuTrackerMixin {
 
@@ -27,7 +28,7 @@ public class MenuTrackerMixin {
                             + "Lnet/minecraft/network/chat/Component;)V"),
             cancellable = true)
     private void hideVoteMenu(ClientboundOpenScreenPacket packet, CallbackInfo ci) {
-        if (!AutoVoteManager.getInstance().hidesMenus()) return;
+        if (!AutoVoteManager.getInstance().hidesMenus() && !PartySplitManager.getInstance().hidesMenus()) return;
 
         MenuTracker.getInstance().opened(packet.getContainerId(), packet.getTitle().getString(), true);
         MenuProbe.getInstance().onOpenScreen(packet);
