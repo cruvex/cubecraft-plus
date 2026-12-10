@@ -10,10 +10,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.scores.DisplaySlot;
-import net.minecraft.world.scores.Objective;
-import net.minecraft.world.scores.Scoreboard;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.regex.Matcher;
@@ -39,6 +38,7 @@ public class GameManager {
     /** A death that has not respawned within this is final. */
     private static final int RESPAWN_TIMEOUT_TICKS = 160;
     private static final long NEVER = Long.MIN_VALUE;
+    private static final String SIDEBAR_MAP_LABEL = "Map:";
 
     /** Where the client is in the life of one game instance. */
     public enum Phase {
@@ -50,6 +50,7 @@ public class GameManager {
     }
 
     private Game currentGame;
+    private @Nullable String currentMap;
     private Phase phase = Phase.NONE;
 
     // Signals seen since the last decision, client thread only
@@ -116,6 +117,13 @@ public class GameManager {
 
     private void onEndTick(Minecraft client) {
         tick++;
+        // The map rows arrive in their own packets, after the rebuild that decided the join
+        if (phase == Phase.PRE_GAME && currentMap == null && currentGame != null && !currentGame.isLobby()) {
+            currentMap = readSidebarMap();
+            if (currentMap != null) {
+                Debug.log("Map is {}", currentMap);
+            }
+        }
 
         if (pendingDeathTick != NEVER && since(pendingDeathTick) > RESPAWN_TIMEOUT_TICKS) {
             pendingDeathTick = NEVER;
@@ -146,6 +154,7 @@ public class GameManager {
             joinGame(game, "server switch");
         } else if (respawned && phase == Phase.PRE_GAME) {
             refineGame(game);
+            if (currentGame != null) CubeEvents.PRE_GAME_MOVE.invoker().onPreGameMove(currentGame);
         } else if (respawned) {
             joinGame(game, "handed out in place");
         } else {
@@ -285,6 +294,7 @@ public class GameManager {
         }
 
         currentGame = null;
+        currentMap = null;
         phase = Phase.NONE;
         pendingDeathTick = NEVER;
     }
@@ -312,16 +322,21 @@ public class GameManager {
         return client.level.getScoreboard().getDisplayObjective(DisplaySlot.LIST) != null;
     }
 
+    /** The row under the pre-game sidebar's map label, or null while there is none. */
+    private static @Nullable String readSidebarMap() {
+        List<String> rows = Sidebar.rows();
+        int label = rows.indexOf(SIDEBAR_MAP_LABEL);
+        if (label < 0 || label + 1 >= rows.size()) return null;
+
+        String map = rows.get(label + 1);
+        return map.isEmpty() ? null : map;
+    }
+
     /** The game the sidebar names right now, or null while it names nothing recognisable. */
     private @Nullable Game readSidebarGame() {
-        Minecraft client = Minecraft.getInstance();
-        if (client.level == null) return null;
+        String title = Sidebar.title();
+        if (title == null) return null;
 
-        Scoreboard scoreboard = client.level.getScoreboard();
-        Objective sidebar = scoreboard.getDisplayObjective(DisplaySlot.SIDEBAR);
-        if (sidebar == null) return null;
-
-        String title = sidebar.getDisplayName().getString();
         // Strips the colours and decoration CubeCraft wraps the title in
         String cleaned = title.replaceAll("[^a-zA-Z .]", "").trim();
         if (cleaned.isEmpty() || !cleaned.matches("[a-zA-Z ]+")) {
@@ -338,6 +353,11 @@ public class GameManager {
 
     public @Nullable Game getCurrentGame() {
         return currentGame;
+    }
+
+    /** Read in pre-game and kept until the game is left, the in-game sidebar no longer naming it. */
+    public @Nullable String getCurrentMap() {
+        return currentMap;
     }
 
     public Phase getPhase() {
@@ -363,8 +383,9 @@ public class GameManager {
 
     /** Compact one-line state for logs. */
     public String describeState() {
-        return String.format(Locale.ROOT, "game=%s phase=%s",
+        return String.format(Locale.ROOT, "game=%s map=%s phase=%s",
                 currentGame == null ? "none" : currentGame.name(),
+                currentMap == null ? "none" : currentMap,
                 phase.name().toLowerCase(Locale.ROOT));
     }
 }

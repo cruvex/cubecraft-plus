@@ -2,8 +2,12 @@ package com.cruvex.cubecraftplus.gui.tab;
 
 import com.cruvex.cubecraftplus.config.ModConfig;
 import com.cruvex.cubecraftplus.gui.screen.ConfigScreen;
+import com.cruvex.cubecraftplus.gui.widget.DropdownWidget;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.network.chat.Component;
+
+import java.util.List;
+import java.util.Locale;
 
 /** Mod-wide settings, and small features that don't warrant a tab of their own. */
 public class GeneralTab extends ConfigTab {
@@ -33,6 +37,24 @@ public class GeneralTab extends ConfigTab {
         list.addHeader(Component.translatable(LANG_PREFIX + "itemcooldowns.title"));
         list.addBig(toggle(LANG_PREFIX + "itemcooldowns", LANG_PREFIX + "itemcooldowns.tooltip",
                 itemCooldowns.enabled, value -> itemCooldowns.enabled = value));
+
+        ModConfig.PartySplitConfig partySplit = config.partySplit;
+        list.addHeader(Component.translatable(LANG_PREFIX + "partysplit.title"));
+        DropdownWidget<ModConfig.PartySplitConfig.MapChoice> map = dropdown(
+                Component.translatable(LANG_PREFIX + "partysplit.map"),
+                List.of(ModConfig.PartySplitConfig.MapChoice.values()), partySplit.map,
+                choice -> Component.translatable(LANG_PREFIX + "partysplit.map." + choice.name().toLowerCase(Locale.ROOT)),
+                choice -> partySplit.map = choice);
+        map.active = partySplit.action == ModConfig.PartySplitConfig.Action.REQUEUE;
+        list.addBig(dropdown(
+                Component.translatable(LANG_PREFIX + "partysplit.action"),
+                List.of(ModConfig.PartySplitConfig.Action.values()), partySplit.action,
+                action -> Component.translatable(LANG_PREFIX + "partysplit.action." + action.name().toLowerCase(Locale.ROOT)),
+                action -> {
+                    partySplit.action = action;
+                    map.active = action == ModConfig.PartySplitConfig.Action.REQUEUE;
+                }));
+        list.addBig(map);
 
         ModConfig.UpdateCheckConfig updateCheck = config.updateCheck;
         list.addHeader(Component.translatable(LANG_PREFIX + "update.title"));
