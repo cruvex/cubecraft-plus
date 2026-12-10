@@ -20,6 +20,13 @@ public final class CubeEvents {
                         for (GameJoin cb : callbacks) cb.onGameJoin(game);
                     });
 
+    /** Moved before the start, as a pre-lobby does when it sends everyone to their cages. */
+    public static final Event<PreGameMove> PRE_GAME_MOVE =
+            EventFactory.createArrayBacked(PreGameMove.class,
+                    callbacks -> (game) -> {
+                        for (PreGameMove cb : callbacks) cb.onPreGameMove(game);
+                    });
+
     /** The game started. Never fires for the lobby. */
     public static final Event<GameStart> GAME_START =
             EventFactory.createArrayBacked(GameStart.class,
@@ -56,6 +63,11 @@ public final class CubeEvents {
     @FunctionalInterface
     public interface GameJoin {
         void onGameJoin(Game game);
+    }
+
+    @FunctionalInterface
+    public interface PreGameMove {
+        void onPreGameMove(Game game);
     }
 
     @FunctionalInterface
