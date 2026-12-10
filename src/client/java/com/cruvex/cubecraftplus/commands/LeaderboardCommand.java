@@ -187,23 +187,7 @@ public class LeaderboardCommand {
             var game = GameRegistry.getInstance().byId(row.gameId());
             String gameName = game == null ? "Unknown" : game.displayName();
             String scoreType = game == null ? "Unknown" : game.scoreType();
-
-            message.append(
-                Component.literal("\n  › ")
-                    .withStyle(ChatFormatting.DARK_AQUA)
-            ).append(
-                Component.literal(gameName)
-                    .withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD)
-            ).append(
-                Component.literal(" #" + row.position() + "  ")
-                    .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
-            ).append(
-                Component.literal(String.valueOf(row.score()))
-                    .withStyle(ChatFormatting.GREEN)
-            ).append(
-                Component.literal(" " + Util.capitalize(scoreType))
-                    .withStyle(ChatFormatting.DARK_GREEN)
-            );
+            message.append(row(row.position(), gameName, row.score(), Util.capitalize(scoreType)));
         });
 
         return message;
@@ -223,32 +207,10 @@ public class LeaderboardCommand {
             .append(Component.literal(")"))
             .append(Component.literal(":"));
 
-        MutableComponent message = title.append(Component.literal("\n"));
+        MutableComponent message = title;
         String scoreType = Util.capitalize(game.scoreType());
-
-        for (int idx = 0; idx < rows.size(); idx++) {
-            LeaderboardRow row = rows.get(idx);
-
-            if (idx > 0) {
-                message.append(Component.literal("\n"));
-            }
-
-            message.append(
-                Component.literal("  › ")
-                    .withStyle(ChatFormatting.DARK_AQUA)
-            ).append(
-                Component.literal(row.player())
-                    .withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD)
-            ).append(
-                Component.literal(" #" + row.position() + "  ")
-                    .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
-            ).append(
-                Component.literal(String.valueOf(row.score()))
-                    .withStyle(ChatFormatting.GREEN)
-            ).append(
-                Component.literal(" " + scoreType)
-                    .withStyle(ChatFormatting.DARK_GREEN)
-            );
+        for (LeaderboardRow row : rows) {
+            message.append(row(row.position(), row.player(), row.score(), scoreType));
         }
 
         return message;
@@ -270,16 +232,21 @@ public class LeaderboardCommand {
         String scoreType = Util.capitalize(game.scoreType());
         List<LeaderboardRow> rows = lb.rows();
 
-        for (int idx = 0; idx < rows.size(); idx++) {
-            LeaderboardRow row = rows.get(idx);
-            message.append(Component.literal("\n"))
-                   .append(Component.literal("  › ").withStyle(ChatFormatting.DARK_AQUA))
-                   .append(Component.literal(row.player()).withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD))
-                   .append(Component.literal(" #" + row.position() + "  ").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD))
-                   .append(Component.literal(String.valueOf(row.score())).withStyle(ChatFormatting.GREEN))
-                   .append(Component.literal(" " + scoreType).withStyle(ChatFormatting.DARK_GREEN));
+        for (LeaderboardRow row : rows) {
+            message.append(row(row.position(), row.player(), row.score(), scoreType));
         }
 
         return message;
+    }
+
+    /** One line of a board: {@code › #3 Name - 1200 Wins}. */
+    private static Component row(int position, String name, int score, String scoreType) {
+        return Component.empty()
+                .append(Component.literal("\n  › ").withStyle(ChatFormatting.DARK_AQUA))
+                .append(Component.literal("#" + position + (position < 10 ? "  " : " ")).withStyle(ChatFormatting.GOLD))
+                .append(Component.literal(name).withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD))
+                .append(Component.literal(" - ").withStyle(ChatFormatting.DARK_GRAY))
+                .append(Component.literal(String.valueOf(score)).withStyle(ChatFormatting.GREEN))
+                .append(Component.literal(" " + scoreType).withStyle(ChatFormatting.DARK_GREEN));
     }
 }
