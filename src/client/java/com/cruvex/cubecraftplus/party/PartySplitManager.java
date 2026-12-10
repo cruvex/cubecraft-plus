@@ -82,6 +82,10 @@ public class PartySplitManager {
         });
     }
 
+    public boolean hidesMenus() {
+        return requeue != null && requeue.hidesMenus();
+    }
+
     private void onGameMessage(Component message, boolean overlay) {
         if (overlay || !CubeCraftManager.getInstance().isOnCubeCraft()) return;
 

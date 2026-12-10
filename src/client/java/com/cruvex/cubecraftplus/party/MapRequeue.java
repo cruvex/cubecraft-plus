@@ -2,6 +2,7 @@ package com.cruvex.cubecraftplus.party;
 
 import com.cruvex.cubecraftplus.autovote.AutoVoteManager;
 import com.cruvex.cubecraftplus.autovote.MenuTracker;
+import com.cruvex.cubecraftplus.autovote.SilentClick;
 import com.cruvex.cubecraftplus.autovote.VoteMenuView;
 import com.cruvex.cubecraftplus.chat.Chat;
 import com.cruvex.cubecraftplus.config.ModConfig.PartySplitConfig.MapChoice;
@@ -10,9 +11,8 @@ import com.cruvex.cubecraftplus.game.GameManager;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.network.protocol.game.ServerboundContainerClosePacket;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
@@ -22,7 +22,7 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Opens /playagain maps and clicks a map whose teams fit the party. */
+/** Opens /playagain maps and clicks a map whose teams fit the party, out of sight unless the player picks. */
 final class MapRequeue {
 
     private static final String COMMAND = "playagain maps";
@@ -45,10 +45,13 @@ final class MapRequeue {
         this.currentMap = GameManager.getInstance().getCurrentMap();
     }
 
+    boolean hidesMenus() {
+        return sent && choice != MapChoice.MENU;
+    }
+
     /** Returns whether the run is still going. */
     boolean tick() {
-        Minecraft client = Minecraft.getInstance();
-        ClientPacketListener connection = client.getConnection();
+        ClientPacketListener connection = Minecraft.getInstance().getConnection();
         if (connection == null) return false;
 
         if (!sent) {
@@ -62,11 +65,12 @@ final class MapRequeue {
             return choice != MapChoice.MENU;
         }
 
+        VoteMenuView menu = MenuTracker.getInstance().view();
         if (++waitedTicks > TIMEOUT_TICKS) {
             Debug.log("Party split: no map list after /{}", COMMAND);
+            close(connection, menu);
             return false;
         }
-        VoteMenuView menu = MenuTracker.getInstance().view();
         if (menu == null || menu.openCount() <= opensBefore) return true;
 
         List<Integer> maps = maps(menu, 1, null);
@@ -75,13 +79,14 @@ final class MapRequeue {
 
         maps = maps(menu, partySize, currentMap);
         if (maps.isEmpty()) {
-            // Left open for the player
+            close(connection, menu);
             Chat.send(Component.translatable("cubecraftplus.partysplit.nomap", partySize).withStyle(ChatFormatting.GRAY));
             return false;
         }
 
         int slot = choice == MapChoice.FIRST ? maps.getFirst() : maps.get(ThreadLocalRandom.current().nextInt(maps.size()));
-        click(client, menu, slot);
+        Debug.log("Party split: picking {}", menu.item(slot).getHoverName().getString());
+        connection.send(SilentClick.build(menu, slot, connection));
         return false;
     }
 
@@ -99,13 +104,9 @@ final class MapRequeue {
         return slots;
     }
 
-    private static void click(Minecraft client, VoteMenuView menu, int slot) {
-        LocalPlayer player = client.player;
-        if (player == null || client.gameMode == null || player.containerMenu.containerId != menu.containerId()) {
-            Debug.log("Party split: map list not on screen, leaving it to the player");
-            return;
+    private static void close(ClientPacketListener connection, @Nullable VoteMenuView menu) {
+        if (menu != null && MenuTracker.getInstance().isHidden(menu.containerId())) {
+            connection.send(new ServerboundContainerClosePacket(menu.containerId()));
         }
-        Debug.log("Party split: picking {}", menu.items().get(slot).getHoverName().getString());
-        client.gameMode.handleContainerInput(menu.containerId(), slot, 0, ContainerInput.PICKUP, player);
     }
 }

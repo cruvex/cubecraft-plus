@@ -118,10 +118,13 @@ public class GameManager {
     private void onEndTick(Minecraft client) {
         tick++;
         // The map rows arrive in their own packets, after the rebuild that decided the join
-        if (phase == Phase.PRE_GAME && currentMap == null && currentGame != null && !currentGame.isLobby()) {
-            currentMap = readSidebarMap();
-            if (currentMap != null) {
-                Debug.log("Map is {}", currentMap);
+        if (phase == Phase.PRE_GAME && currentGame != null && !currentGame.isLobby()) {
+            String map = readSidebarMap();
+            if (map != null && !map.equals(currentMap)) {
+                // Another map on the same server arrives as a respawn, not a server switch
+                if (currentMap != null) joinGame(currentGame, "moved to another map");
+                currentMap = map;
+                Debug.log("Map is {}", map);
             }
         }
 
