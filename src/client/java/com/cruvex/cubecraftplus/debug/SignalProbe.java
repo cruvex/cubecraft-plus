@@ -144,6 +144,7 @@ public class SignalProbe {
         // The mod's own conclusions, timestamped alongside the raw signals
         CubeEvents.CUBE_JOIN.register(() -> signal("CUBE_JOIN", ""));
         CubeEvents.GAME_JOIN.register(game -> signal("GAME_JOIN", "game={}", game.name()));
+        CubeEvents.PRE_GAME_MOVE.register(game -> signal("PRE_GAME_MOVE", "game={}", game.name()));
         CubeEvents.GAME_START.register(game -> signal("GAME_START", "game={}", game.name()));
         CubeEvents.CLIENT_DEATH.register(game -> signal("CLIENT_DEATH", "game={}", game.name()));
         CubeEvents.CLIENT_ELIMINATED.register(

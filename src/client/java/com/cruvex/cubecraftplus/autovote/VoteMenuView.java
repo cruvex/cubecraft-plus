@@ -79,7 +79,7 @@ public record VoteMenuView(int containerId, int openCount, int stateId, String t
         return data == null ? "" : data.copyTag().getStringOr(VARIANT_KEY, "");
     }
 
-    ItemStack item(int slot) {
+    public ItemStack item(int slot) {
         return slot >= 0 && slot < items.size() ? items.get(slot) : ItemStack.EMPTY;
     }
 }
