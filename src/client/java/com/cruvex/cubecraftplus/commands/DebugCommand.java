@@ -35,7 +35,7 @@ public final class DebugCommand {
         source.sendFeedback(Component.literal("Game state").withStyle(ChatFormatting.GOLD));
         line(source, "Server", cubeCraft.isOnCubeCraft() ? cubeCraft.getServerId() : "not on CubeCraft");
         line(source, "Game", game == null ? "none" : game.displayName() + " (" + game.name() + ", id " + game.id() + ")");
-        line(source, "Phase", games.getPhase().name().toLowerCase(Locale.ROOT));
+        line(source, "Phase", games.getPhase().name().toLowerCase(Locale.ROOT) + (games.isInPreLobby() ? " (pre-lobby)" : ""));
         line(source, "Map", games.getCurrentMap() == null ? "unknown" : games.getCurrentMap());
         if (game != null) {
             line(source, "Flags", game.flags().isEmpty() ? "none" : String.join(", ", game.flags()));

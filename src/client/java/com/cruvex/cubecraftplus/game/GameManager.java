@@ -52,6 +52,7 @@ public class GameManager {
     private Game currentGame;
     private @Nullable String currentMap;
     private Phase phase = Phase.NONE;
+    private boolean inPreLobby;
 
     // Signals seen since the last decision, client thread only
     private boolean sawConnect;
@@ -156,6 +157,7 @@ public class GameManager {
         if (connected) {
             joinGame(game, "server switch");
         } else if (respawned && phase == Phase.PRE_GAME) {
+            inPreLobby = false;
             refineGame(game);
             if (currentGame != null) CubeEvents.PRE_GAME_MOVE.invoker().onPreGameMove(currentGame);
         } else if (respawned) {
@@ -224,6 +226,7 @@ public class GameManager {
             return;
         }
 
+        inPreLobby = game.hasFlag(GameFlag.PRE_LOBBY);
         Debug.log("Joined {} ({})", game.name(), reason);
         CubeEvents.GAME_JOIN.invoker().onGameJoin(game);
 
@@ -299,6 +302,7 @@ public class GameManager {
         currentGame = null;
         currentMap = null;
         phase = Phase.NONE;
+        inPreLobby = false;
         pendingDeathTick = NEVER;
     }
 
@@ -365,6 +369,11 @@ public class GameManager {
 
     public Phase getPhase() {
         return phase;
+    }
+
+    /** Waiting with everyone in a pre-lobby, before the move to the cages. */
+    public boolean isInPreLobby() {
+        return inPreLobby;
     }
 
     /** Playing right now, not waiting in a lobby or spectating. */

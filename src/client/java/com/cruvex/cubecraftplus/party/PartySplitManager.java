@@ -105,6 +105,11 @@ public class PartySplitManager {
     /** Restarts the wait, so the check runs after the latest of join, cage move and team line. */
     private void startCheck(String reason) {
         if (config().action == PartySplitConfig.Action.NOTHING || !PartyManager.getInstance().isInParty()) return;
+        // Everyone spawns together there, so positions say nothing until the move to the cages
+        if (GameManager.getInstance().isInPreLobby()) {
+            Debug.log("Party split: waiting for the cages, {}", reason);
+            return;
+        }
 
         checking = true;
         waitedTicks = 0;
@@ -129,8 +134,10 @@ public class PartySplitManager {
     private void decide(Map<String, Player> present) {
         Game game = GameManager.getInstance().getCurrentGame();
         LocalPlayer self = Minecraft.getInstance().player;
-        if (self == null || game == null || game.isLobby()
-                || GameManager.getInstance().getPhase() != GameManager.Phase.PRE_GAME) return;
+        // Read at the verdict, as the team line can start a check before the join is decided
+        GameManager games = GameManager.getInstance();
+        if (self == null || game == null || game.isLobby() || games.getPhase() != GameManager.Phase.PRE_GAME
+                || games.isInPreLobby()) return;
 
         List<String> apart = new ArrayList<>();
         List<String> distances = new ArrayList<>();
