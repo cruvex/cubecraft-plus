@@ -86,13 +86,13 @@ tasks.jar {
 // request is enough - the YAML on its own carries no ids, which the seed depends on.
 tasks.register("updateBundledGames") {
 	group = "cubecraft-plus"
-	description = "Refreshes the bundled games.json offline seed from the Cubepanion API"
+	description = "Refreshes the bundled games.json offline seed from the CubeCraft+ API"
 
-	val endpoint = (findProperty("games_url") as String?) ?: "https://cubepanion.ameliah.art/api/v2/Games"
+	val endpoint = (findProperty("games_url") as String?) ?: "https://cubecraftplus.net/api/games"
 	val target = layout.projectDirectory.file("src/main/resources/assets/cubecraft-plus/games.json").asFile
 	val projectDir = layout.projectDirectory.asFile
-	// Only what the Game record models; the API also sends icon and gameFlags
-	val fields = listOf("id", "name", "displayName", "aliases", "active", "scoreType", "shouldTrack", "hasPreLobby", "enabledFlags")
+	// Only what the Game record models; the API also sends lastSnapshot
+	val fields = listOf("id", "name", "displayName", "aliases", "active", "scoreType", "mode", "flags")
 
 	doLast {
 		val response = HttpClient.newHttpClient().send(

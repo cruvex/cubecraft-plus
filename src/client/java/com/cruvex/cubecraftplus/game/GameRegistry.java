@@ -1,8 +1,8 @@
 package com.cruvex.cubecraftplus.game;
 
 import com.cruvex.cubecraftplus.CubeCraftPlusClient;
+import com.cruvex.cubecraftplus.api.CubeCraftPlusAPI;
 import com.cruvex.cubecraftplus.cubepanion.ApiCache;
-import com.cruvex.cubecraftplus.cubepanion.CubepanionAPI;
 import com.google.gson.reflect.TypeToken;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
@@ -13,14 +13,18 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/** Every game the API knows, by id and by any way of writing its name. */
+/** Every game the CubeCraft+ API knows, by id and by any way of writing its name, plus the main lobby. */
 public class GameRegistry {
 
     private static final Logger LOGGER = CubeCraftPlusClient.LOGGER;
 
-    private static final String CACHE = "games";
+    /** Not "games", which holds Cubepanion's format. */
+    private static final String CACHE = "games-v2";
     private static final String BUNDLED = "assets/cubecraft-plus/games.json";
     private static final TypeToken<List<Game>> GAMES = new TypeToken<>() {};
+    /** Not a game to the API, but the sidebar names it: "CubeCraft". */
+    private static final Game MAIN_LOBBY = new Game(13, "main_lobby", "Main Lobby", List.of("cubecraft"), false, "",
+            null, List.of(GameFlag.NO_PRE_GAME_STATE.key()));
 
     private static GameRegistry instance;
 
@@ -58,7 +62,7 @@ public class GameRegistry {
     }
 
     public void load() {
-        CubepanionAPI.getInstance().fetchGames()
+        CubeCraftPlusAPI.getInstance().fetchGames()
                 .thenAcceptAsync(games -> {
                     if (games == null) {
                         return;
@@ -79,12 +83,18 @@ public class GameRegistry {
         Map<Integer, Game> byId = new HashMap<>();
         for (Game game : games) {
             byId.put(game.id(), game);
-            put(byName, game.name(), game);
-            put(byName, game.displayName(), game);
-            game.aliases().forEach(alias -> put(byName, alias, game));
+            putNames(byName, game);
         }
+        // By name only, so it stays out of all() and the /lb suggestions
+        putNames(byName, MAIN_LOBBY);
         this.gamesByName = byName;
         this.gamesById = byId;
+    }
+
+    private static void putNames(Map<String, Game> byName, Game game) {
+        put(byName, game.name(), game);
+        put(byName, game.displayName(), game);
+        game.aliases().forEach(alias -> put(byName, alias, game));
     }
 
     private static void put(Map<String, Game> byName, @Nullable String key, Game game) {

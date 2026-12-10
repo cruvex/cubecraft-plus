@@ -21,7 +21,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
-/** Reads leaderboards from the CubeCraft+ API, as the mod's own records. */
+/** Reads games and leaderboards from the CubeCraft+ API, as the mod's own records. */
 public class CubeCraftPlusAPI {
 
     private static final String API_PROPERTY = "cubecraftplus.api";
@@ -40,6 +40,11 @@ public class CubeCraftPlusAPI {
             instance = new CubeCraftPlusAPI();
         }
         return instance;
+    }
+
+    /** Every game the API tracks, or null when it answers 404. */
+    public CompletableFuture<@Nullable List<Game>> fetchGames() {
+        return get("/api/games", Game[].class).thenApply(games -> games == null ? null : List.of(games));
     }
 
     /** Places {@code lower} to {@code upper} of a game's current board. */
