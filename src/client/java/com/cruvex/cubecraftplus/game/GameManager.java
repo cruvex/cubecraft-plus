@@ -371,7 +371,6 @@ public class GameManager {
         return phase;
     }
 
-    /** Waiting with everyone in a pre-lobby, before the move to the cages. */
     public boolean isInPreLobby() {
         return inPreLobby;
     }

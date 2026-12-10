@@ -72,6 +72,10 @@ public class PartyManager {
         return owner;
     }
 
+    public boolean isMember(String name) {
+        return members.containsKey(name.toLowerCase(Locale.ROOT));
+    }
+
     /** The other members' names, as CubeCraft wrote them. */
     public List<String> getMembers() {
         return List.copyOf(members.values());

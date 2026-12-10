@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Feeds {@link MenuTracker} and hides the menus silent votes and re-queues click through; every inject sits past the thread handoff, so runs once. */
+/** Feeds {@link MenuTracker} and hides silent votes' and re-queues' menus; every inject sits past the thread handoff, so runs once. */
 @Mixin(ClientPacketListener.class)
 public class MenuTrackerMixin {
 

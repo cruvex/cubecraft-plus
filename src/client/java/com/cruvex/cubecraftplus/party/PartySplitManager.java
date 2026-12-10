@@ -132,10 +132,10 @@ public class PartySplitManager {
     }
 
     private void decide(Map<String, Player> present) {
-        Game game = GameManager.getInstance().getCurrentGame();
+        GameManager games = GameManager.getInstance();
+        Game game = games.getCurrentGame();
         LocalPlayer self = Minecraft.getInstance().player;
         // Read at the verdict, as the team line can start a check before the join is decided
-        GameManager games = GameManager.getInstance();
         if (self == null || game == null || game.isLobby() || games.getPhase() != GameManager.Phase.PRE_GAME
                 || games.isInPreLobby()) return;
 
@@ -191,11 +191,9 @@ public class PartySplitManager {
         Minecraft client = Minecraft.getInstance();
         if (client.level == null) return Map.of();
 
-        Set<String> members = PartyManager.getInstance().getMembers().stream()
-                .map(name -> name.toLowerCase(Locale.ROOT))
-                .collect(Collectors.toSet());
+        PartyManager party = PartyManager.getInstance();
         return client.level.players().stream()
-                .filter(player -> members.contains(player.getScoreboardName().toLowerCase(Locale.ROOT)))
+                .filter(player -> party.isMember(player.getScoreboardName()))
                 .collect(Collectors.toMap(player -> player.getScoreboardName().toLowerCase(Locale.ROOT),
                         Function.identity(), (first, second) -> first));
     }
