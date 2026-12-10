@@ -39,8 +39,8 @@ public class PartySplitManager {
     private static final Pattern TEAM_JOINED = Pattern.compile("^You have joined " + COLOUR + "(?: with (.+))?\\.$");
     private static final Pattern NAME = Pattern.compile("[a-zA-Z0-9_]{2,16}");
 
-    /** Teammates' cages sit within this of each other; another team's are further. */
-    private static final double TEAMMATE_DISTANCE = 10;
+    /** A team of 4 in a line of 3-wide cages a block apart: 12 between the end cages, plus room to move in them. */
+    private static final double TEAMMATE_DISTANCE = 15;
     /** Lets members still arriving land in their cage before positions are compared. */
     private static final int SETTLE_TICKS = 20;
     /** Longest wait for members still arriving; whoever is missing by then is left out. */
@@ -129,11 +129,16 @@ public class PartySplitManager {
                 || GameManager.getInstance().getPhase() != GameManager.Phase.PRE_GAME) return;
 
         List<String> apart = new ArrayList<>();
+        List<String> distances = new ArrayList<>();
         present.forEach((key, member) -> {
-            if (!namedTeammates.contains(key) && member.distanceTo(self) > TEAMMATE_DISTANCE) {
+            float distance = member.distanceTo(self);
+            boolean named = namedTeammates.contains(key);
+            distances.add(String.format(Locale.ROOT, "%s %.1f%s", member.getScoreboardName(), distance, named ? " (named)" : ""));
+            if (!named && distance > TEAMMATE_DISTANCE) {
                 apart.add(member.getScoreboardName());
             }
         });
+        Debug.log("Party split: distances {}", distances);
         List<String> missing = PartyManager.getInstance().getMembers().stream()
                 .filter(name -> !present.containsKey(name.toLowerCase(Locale.ROOT)))
                 .toList();
