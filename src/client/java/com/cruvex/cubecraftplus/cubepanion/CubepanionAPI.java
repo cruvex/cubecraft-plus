@@ -32,7 +32,6 @@ public class CubepanionAPI {
     private static final String AUTO_VOTE_CONFIG_URL =
             "https://raw.githubusercontent.com/Fesaa/Cubepanion/refs/heads/main/config/auto_vote.json";
 
-    private static final TypeToken<List<Game>> GAMES = new TypeToken<>() {};
     private static final TypeToken<List<AutoVoteConfiguration>> AUTO_VOTE_CONFIGS = new TypeToken<>() {};
     private static final TypeToken<List<ChestLocation>> CHEST_LOCATIONS = new TypeToken<>() {};
     private static final TypeToken<LeaderboardConfiguration> LEADERBOARD_CONFIG = TypeToken.get(LeaderboardConfiguration.class);
@@ -50,10 +49,6 @@ public class CubepanionAPI {
             instance = new CubepanionAPI();
         }
         return instance;
-    }
-
-    public CompletableFuture<List<Game>> fetchGames() {
-        return get(BASE_URL_V2 + "/Games", GAMES);
     }
 
     public CompletableFuture<List<AutoVoteConfiguration>> fetchAutoVoteConfigs() {

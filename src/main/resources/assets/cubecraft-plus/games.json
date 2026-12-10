@@ -8,9 +8,10 @@
         ],
         "active": true,
         "scoreType": "kills",
-        "shouldTrack": true,
-        "hasPreLobby": false,
-        "enabledFlags": 194
+        "mode": "solo",
+        "flags": [
+            "no_pre_game_state"
+        ]
     },
     {
         "id": 2,
@@ -24,9 +25,10 @@
         ],
         "active": true,
         "scoreType": "medals",
-        "shouldTrack": false,
-        "hasPreLobby": false,
-        "enabledFlags": 162
+        "mode": null,
+        "flags": [
+            "no_pre_game_state"
+        ]
     },
     {
         "id": 3,
@@ -39,35 +41,10 @@
         ],
         "active": true,
         "scoreType": "wins",
-        "shouldTrack": true,
-        "hasPreLobby": true,
-        "enabledFlags": 1161
-    },
-    {
-        "id": 4,
-        "name": "ender",
-        "displayName": "Ender",
-        "aliases": [
+        "mode": "team",
+        "flags": [
             
-        ],
-        "active": false,
-        "scoreType": "wins",
-        "shouldTrack": false,
-        "hasPreLobby": false,
-        "enabledFlags": 1032
-    },
-    {
-        "id": 5,
-        "name": "team_lucky_islands",
-        "displayName": "Team Lucky Islands",
-        "aliases": [
-            "tli"
-        ],
-        "active": false,
-        "scoreType": "wins",
-        "shouldTrack": true,
-        "hasPreLobby": false,
-        "enabledFlags": 1032
+        ]
     },
     {
         "id": 6,
@@ -78,22 +55,10 @@
         ],
         "active": true,
         "scoreType": "medals",
-        "shouldTrack": true,
-        "hasPreLobby": false,
-        "enabledFlags": 1416
-    },
-    {
-        "id": 7,
-        "name": "skyblock",
-        "displayName": "Skyblock",
-        "aliases": [
-            "sb"
-        ],
-        "active": false,
-        "scoreType": "",
-        "shouldTrack": false,
-        "hasPreLobby": false,
-        "enabledFlags": 146
+        "mode": "solo",
+        "flags": [
+            
+        ]
     },
     {
         "id": 8,
@@ -106,9 +71,10 @@
         ],
         "active": true,
         "scoreType": "wins",
-        "shouldTrack": true,
-        "hasPreLobby": false,
-        "enabledFlags": 1032
+        "mode": "solo",
+        "flags": [
+            
+        ]
     },
     {
         "id": 9,
@@ -119,9 +85,10 @@
         ],
         "active": false,
         "scoreType": "wins",
-        "shouldTrack": true,
-        "hasPreLobby": false,
-        "enabledFlags": 1032
+        "mode": "solo",
+        "flags": [
+            
+        ]
     },
     {
         "id": 10,
@@ -133,9 +100,10 @@
         ],
         "active": true,
         "scoreType": "wins",
-        "shouldTrack": true,
-        "hasPreLobby": false,
-        "enabledFlags": 1032
+        "mode": "solo",
+        "flags": [
+            
+        ]
     },
     {
         "id": 11,
@@ -148,9 +116,10 @@
         ],
         "active": true,
         "scoreType": "wins",
-        "shouldTrack": true,
-        "hasPreLobby": true,
-        "enabledFlags": 1673
+        "mode": "team",
+        "flags": [
+            "cooldowns"
+        ]
     },
     {
         "id": 12,
@@ -164,22 +133,10 @@
         ],
         "active": true,
         "scoreType": "wins",
-        "shouldTrack": true,
-        "hasPreLobby": false,
-        "enabledFlags": 1032
-    },
-    {
-        "id": 13,
-        "name": "main_lobby",
-        "displayName": "Main Lobby",
-        "aliases": [
-            "cubecraft"
-        ],
-        "active": false,
-        "scoreType": "",
-        "shouldTrack": false,
-        "hasPreLobby": false,
-        "enabledFlags": 6
+        "mode": "solo",
+        "flags": [
+            
+        ]
     },
     {
         "id": 14,
@@ -190,9 +147,10 @@
         ],
         "active": false,
         "scoreType": "wins",
-        "shouldTrack": true,
-        "hasPreLobby": false,
-        "enabledFlags": 1032
+        "mode": "solo",
+        "flags": [
+            
+        ]
     },
     {
         "id": 15,
@@ -205,22 +163,10 @@
         ],
         "active": false,
         "scoreType": "wins",
-        "shouldTrack": false,
-        "hasPreLobby": false,
-        "enabledFlags": 1064
-    },
-    {
-        "id": 16,
-        "name": "skyblock_dungeons",
-        "displayName": "Skyblock Dungeon",
-        "aliases": [
+        "mode": "solo",
+        "flags": [
             
-        ],
-        "active": false,
-        "scoreType": "",
-        "shouldTrack": false,
-        "hasPreLobby": false,
-        "enabledFlags": 144
+        ]
     },
     {
         "id": 17,
@@ -231,8 +177,9 @@
         ],
         "active": true,
         "scoreType": "wins",
-        "shouldTrack": true,
-        "hasPreLobby": false,
-        "enabledFlags": 1032
+        "mode": "team",
+        "flags": [
+            
+        ]
     }
 ]
