@@ -144,7 +144,7 @@ public class LeaderboardCommand {
     private static int executeGame(CommandContext<FabricClientCommandSource> ctx, int start) {
         String name = StringArgumentType.getString(ctx, "game");
         Game game = GameRegistry.getInstance().find(name);
-        if (game == null) {
+        if (game == null || game.isLobby()) {
             ctx.getSource().sendError(Component.literal("Unknown game: " + name));
             return 1;
         }
