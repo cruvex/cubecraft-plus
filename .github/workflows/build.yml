@@ -39,6 +39,7 @@ jobs:
         with:
           java-version: '25'
           distribution: 'microsoft'
+          cache: gradle
 
       - name: Make gradle wrapper executable
         run: chmod +x ./gradlew
