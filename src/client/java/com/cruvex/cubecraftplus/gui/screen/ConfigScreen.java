@@ -3,6 +3,7 @@ package com.cruvex.cubecraftplus.gui.screen;
 import com.cruvex.cubecraftplus.config.ConfigManager;
 import com.cruvex.cubecraftplus.config.ModConfig;
 import com.cruvex.cubecraftplus.gui.tab.AutoVoteTab;
+import com.cruvex.cubecraftplus.gui.tab.ConfigTab;
 import com.cruvex.cubecraftplus.gui.tab.CubepanionTab;
 import com.cruvex.cubecraftplus.gui.tab.GeneralTab;
 import com.cruvex.cubecraftplus.gui.toast.ModToast;
@@ -41,12 +42,11 @@ public class ConfigScreen extends Screen {
     @Override
     protected void init() {
         dropdowns.clear();
-        this.tabNavigationBar = MenuTabBar.builder(tabManager, this.width)
-                .addTabs(
-                        new GeneralTab(this, draft),
-                        new AutoVoteTab(this, draft.autoVote),
-                        new CubepanionTab(this, draft))
-                .build();
+        MenuTabBar.Builder tabs = MenuTabBar.builder(tabManager, this.width);
+        for (ConfigTab tab : List.of(new GeneralTab(this, draft), new AutoVoteTab(this, draft.autoVote), new CubepanionTab(this, draft))) {
+            tabs.addTab(tab.getTabTitle(), tab);
+        }
+        this.tabNavigationBar = tabs.build();
         addRenderableWidget(tabNavigationBar);
 
         LinearLayout footer = layout.addToFooter(LinearLayout.horizontal().spacing(8));
@@ -104,15 +104,15 @@ public class ConfigScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
 
         if (dropdowns.stream().noneMatch(DropdownWidget::isOpen)) return;
 
         // A later stratum draws over everything extracted so far, which an overhanging list needs
         graphics.nextStratum();
         for (DropdownWidget<?> dropdown : dropdowns) {
-            dropdown.extractPopup(graphics, mouseX, mouseY);
+            dropdown.extractPopup(graphics, graphics.mouseX(), graphics.mouseY());
         }
     }
 

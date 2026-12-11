@@ -57,9 +57,9 @@ public class ConfigOptionsList extends ContainerObjectSelectionList<ConfigOption
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTick) {
+        public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
             this.widget.setPosition(this.screen.width / 2 - ROW_WIDTH / 2, this.getContentY());
-            this.widget.extractRenderState(graphics, mouseX, mouseY, partialTick);
+            this.widget.extractRenderState(graphics);
         }
 
         @Override
@@ -85,9 +85,9 @@ public class ConfigOptionsList extends ContainerObjectSelectionList<ConfigOption
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTick) {
+        public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
             this.widget.setPosition(this.screen.width / 2 - ROW_WIDTH / 2, this.getContentY() + this.paddingTop);
-            this.widget.extractRenderState(graphics, mouseX, mouseY, partialTick);
+            this.widget.extractRenderState(graphics);
         }
 
         @Override

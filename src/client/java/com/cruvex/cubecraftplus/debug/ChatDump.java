@@ -77,7 +77,7 @@ public final class ChatDump {
     /** Describes every click and hover event in a component. */
     public static Set<String> events(Component component) {
         Set<String> events = new LinkedHashSet<>();
-        component.visit((style, text) -> {
+        component.visitUnbounded((style, text) -> {
             if (style.getClickEvent() != null) events.add(describe(style.getClickEvent()));
             if (style.getHoverEvent() != null) events.add(describe(style.getHoverEvent()));
             return Optional.empty();

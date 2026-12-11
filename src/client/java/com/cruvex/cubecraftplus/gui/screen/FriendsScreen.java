@@ -159,8 +159,8 @@ public class FriendsScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         if (!list.children().isEmpty()) return;
 
         String key = !shown.isEmpty() ? "cubecraftplus.friends.no_match"

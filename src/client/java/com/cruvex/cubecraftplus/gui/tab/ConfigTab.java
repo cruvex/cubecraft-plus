@@ -32,6 +32,8 @@ public abstract class ConfigTab implements Tab {
         this.list = new ConfigOptionsList(Minecraft.getInstance(), screen, screen.width, screen.height, 0);
     }
 
+    public abstract Component getTabTitle();
+
     protected CycleButton<Boolean> toggle(String key, boolean initial, Consumer<Boolean> setter) {
         return CycleButton.onOffBuilder(initial)
                 .create(0, 0, BUTTON_WIDTH, BUTTON_HEIGHT, Component.translatable(key),

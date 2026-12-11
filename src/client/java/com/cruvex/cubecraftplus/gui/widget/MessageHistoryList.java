@@ -105,7 +105,7 @@ public class MessageHistoryList extends ContainerObjectSelectionList<MessageHist
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTick) {
+        public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
             Font font = minecraft.font;
             graphics.text(font, date, getContentXMiddle() - font.width(date) / 2,
                     getContentYMiddle() - font.lineHeight / 2, CommonColors.LIGHT_GRAY);
@@ -136,7 +136,7 @@ public class MessageHistoryList extends ContainerObjectSelectionList<MessageHist
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTick) {
+        public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
             Font font = minecraft.font;
             int bubbleWidth = textWidth + BUBBLE_PADDING * 2;
             int headX = own ? getContentRight() - HEAD_SIZE : getContentX();

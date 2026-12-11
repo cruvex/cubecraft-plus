@@ -83,7 +83,7 @@ public class DropdownWidget<T> extends AbstractButton {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractContents(GuiGraphicsExtractor graphics) {
         // A button sprite plus a centred scrolling label, as vanilla's Button$Plain draws
         extractDefaultSprite(graphics);
         extractDefaultLabel(graphics.textRendererForWidget(this, GuiGraphicsExtractor.HoveredTextEffects.NONE));

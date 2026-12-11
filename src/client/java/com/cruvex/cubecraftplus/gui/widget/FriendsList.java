@@ -1,5 +1,6 @@
 package com.cruvex.cubecraftplus.gui.widget;
 
+import com.cruvex.cubecraftplus.CubeCraftPlusClient;
 import com.cruvex.cubecraftplus.friends.Friend;
 import com.cruvex.cubecraftplus.friends.FriendMessages;
 import com.cruvex.cubecraftplus.friends.HeadResolver;
@@ -48,8 +49,8 @@ public class FriendsList extends ContainerObjectSelectionList<FriendsList.Entry>
 
     // icon/invite is Realms' envelope
     private static final Icon MESSAGE_ICON = new Icon(Identifier.withDefaultNamespace("icon/invite"), 14, 14);
-    private static final Icon PARTY_ICON = new Icon(Identifier.withDefaultNamespace("friends/friends"), 16, 16);
-    private static final Icon REMOVE_ICON = new Icon(Identifier.withDefaultNamespace("friends/remove"), 14, 13);
+    private static final Icon PARTY_ICON = new Icon(Identifier.fromNamespaceAndPath(CubeCraftPlusClient.MOD_ID, "icon/party_invite"), 16, 16);
+    private static final Icon REMOVE_ICON = new Icon(Identifier.fromNamespaceAndPath(CubeCraftPlusClient.MOD_ID, "icon/remove_friend"), 14, 13);
 
     /** Where the remove confirmation and the message history return to. */
     private final Screen screen;
@@ -132,8 +133,10 @@ public class FriendsList extends ContainerObjectSelectionList<FriendsList.Entry>
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTick) {
+        public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
             Font font = minecraft.font;
+            int mouseX = graphics.mouseX();
+            int mouseY = graphics.mouseY();
             int x = getContentX();
             int middle = getContentYMiddle();
 
@@ -149,7 +152,7 @@ public class FriendsList extends ContainerObjectSelectionList<FriendsList.Entry>
             for (SpriteIconButton button : buttons.reversed()) {
                 buttonX -= BUTTON_SIZE;
                 button.setPosition(buttonX, middle - BUTTON_SIZE / 2);
-                button.extractRenderState(graphics, mouseX, mouseY, partialTick);
+                button.extractRenderState(graphics);
                 buttonX -= BUTTON_GAP;
             }
 

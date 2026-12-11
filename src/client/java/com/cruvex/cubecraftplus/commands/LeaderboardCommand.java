@@ -67,7 +67,7 @@ public class LeaderboardCommand {
     }
 
     private static CompletableFuture<Suggestions> suggestPlayerNames(CommandContext<FabricClientCommandSource> ctx, SuggestionsBuilder builder) {
-        for (String n : ctx.getSource().getOnlinePlayerNames()) {
+        for (String n : ctx.getSource().onlinePlayerNames()) {
             builder.suggest(n);
         }
         return builder.buildFuture();
@@ -121,7 +121,7 @@ public class LeaderboardCommand {
             return 1;
         }
 
-        List<String> players = new ArrayList<>(ctx.getSource().getOnlinePlayerNames());
+        List<String> players = new ArrayList<>(ctx.getSource().onlinePlayerNames());
         if (players.isEmpty()) {
             ctx.getSource().sendFeedback(Component.literal("No online players to look up").withStyle(s -> s.withColor(ChatFormatting.YELLOW)));
             return 1;
