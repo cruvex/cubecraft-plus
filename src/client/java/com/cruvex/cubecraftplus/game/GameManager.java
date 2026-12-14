@@ -39,6 +39,8 @@ public class GameManager {
     private static final int RESPAWN_TIMEOUT_TICKS = 160;
     private static final long NEVER = Long.MIN_VALUE;
     private static final String SIDEBAR_MAP_LABEL = "Map:";
+    /** The join code row only private games have, e.g. "/pg 400 052". */
+    private static final Pattern PRIVATE_GAME_ROW = Pattern.compile("^/pg \\d{3} \\d{3}$");
 
     /** Where the client is in the life of one game instance. */
     public enum Phase {
@@ -53,6 +55,7 @@ public class GameManager {
     private @Nullable String currentMap;
     private Phase phase = Phase.NONE;
     private boolean inPreLobby;
+    private boolean privateGame;
 
     // Signals seen since the last decision, client thread only
     private boolean sawConnect;
@@ -126,6 +129,10 @@ public class GameManager {
                 if (currentMap != null) joinGame(currentGame, "moved to another map");
                 currentMap = map;
                 Debug.log("Map is {}", map);
+            }
+            if (!privateGame && hasPrivateGameRow()) {
+                privateGame = true;
+                Debug.log("{} is a private game", currentGame.name());
             }
         }
 
@@ -303,6 +310,7 @@ public class GameManager {
         currentMap = null;
         phase = Phase.NONE;
         inPreLobby = false;
+        privateGame = false;
         pendingDeathTick = NEVER;
     }
 
@@ -337,6 +345,10 @@ public class GameManager {
 
         String map = rows.get(label + 1);
         return map.isEmpty() ? null : map;
+    }
+
+    private static boolean hasPrivateGameRow() {
+        return Sidebar.rows().stream().anyMatch(row -> PRIVATE_GAME_ROW.matcher(row).matches());
     }
 
     /** The game the sidebar names right now, or null while it names nothing recognisable. */
@@ -375,6 +387,11 @@ public class GameManager {
         return inPreLobby;
     }
 
+    /** Read in pre-game from the sidebar's /pg join code and kept until the game is left. */
+    public boolean isPrivateGame() {
+        return privateGame;
+    }
+
     /** Playing right now, not waiting in a lobby or spectating. */
     public boolean isInGame() {
         return phase == Phase.IN_GAME;
@@ -394,9 +411,10 @@ public class GameManager {
 
     /** Compact one-line state for logs. */
     public String describeState() {
-        return String.format(Locale.ROOT, "game=%s map=%s phase=%s",
+        return String.format(Locale.ROOT, "game=%s map=%s phase=%s private=%s",
                 currentGame == null ? "none" : currentGame.name(),
                 currentMap == null ? "none" : currentMap,
-                phase.name().toLowerCase(Locale.ROOT));
+                phase.name().toLowerCase(Locale.ROOT),
+                privateGame);
     }
 }

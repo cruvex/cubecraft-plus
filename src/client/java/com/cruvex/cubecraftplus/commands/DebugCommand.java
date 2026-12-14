@@ -37,6 +37,7 @@ public final class DebugCommand {
         line(source, "Game", game == null ? "none" : game.displayName() + " (" + game.name() + ", id " + game.id() + ")");
         line(source, "Phase", games.getPhase().name().toLowerCase(Locale.ROOT) + (games.isInPreLobby() ? " (pre-lobby)" : ""));
         line(source, "Map", games.getCurrentMap() == null ? "unknown" : games.getCurrentMap());
+        line(source, "Private", games.isPrivateGame() ? "yes" : "no");
         if (game != null) {
             line(source, "Flags", game.flags().isEmpty() ? "none" : String.join(", ", game.flags()));
         }
