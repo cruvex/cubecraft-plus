@@ -143,6 +143,12 @@ public class PartySplitManager {
         if (self == null || game == null || game.isLobby() || games.getPhase() != GameManager.Phase.PRE_GAME
                 || games.isInPreLobby()) return;
 
+        // Read at the verdict too, as the sidebar's /pg row arrives after the join
+        if (games.isPrivateGame()) {
+            Debug.log("Party split: ignored, {} is a private game", game.name());
+            return;
+        }
+
         String map = games.getCurrentMap();
         GameMap known = map == null ? null : MapRegistry.getInstance().find(game, map);
         // Members leave the client out
