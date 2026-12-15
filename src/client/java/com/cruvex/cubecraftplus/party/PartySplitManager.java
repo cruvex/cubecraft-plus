@@ -76,6 +76,8 @@ public class PartySplitManager {
             if (game.isTeamGame()) startCheck("joined " + game.name());
         });
         CubeEvents.PRE_GAME_MOVE.register(game -> {
+            // Teams can change on the way to the cages, so the pre lobby's team line may be outdated
+            namedTeammates.clear();
             if (game.isTeamGame()) startCheck("moved in " + game.name());
         });
         CubeEvents.GAME_START.register(game -> {
@@ -95,7 +97,7 @@ public class PartySplitManager {
         if (!matcher.matches()) return;
 
         namedTeammates.clear();
-        if (matcher.group(1) != null) {
+        if (matcher.group(1) != null && !GameManager.getInstance().isInPreLobby()) {
             Matcher names = NAME.matcher(matcher.group(1));
             while (names.find()) {
                 namedTeammates.add(names.group().toLowerCase(Locale.ROOT));
