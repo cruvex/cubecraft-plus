@@ -18,6 +18,7 @@ import com.cruvex.cubecraftplus.game.CubeEvents;
 import com.cruvex.cubecraftplus.game.GameManager;
 import com.cruvex.cubecraftplus.game.GameRegistry;
 import com.cruvex.cubecraftplus.game.ItemCooldowns;
+import com.cruvex.cubecraftplus.game.MapRegistry;
 import com.cruvex.cubecraftplus.keybinds.KeyBindManager;
 import com.cruvex.cubecraftplus.leaderboard.LeaderboardSubmitManager;
 import com.cruvex.cubecraftplus.party.PartyManager;
@@ -39,6 +40,7 @@ public class CubeCraftPlusClient implements ClientModInitializer {
 
         ConfigManager.getInstance().init();
         GameRegistry.getInstance().seed();
+        MapRegistry.getInstance().seed();
         AutoVoteConfigs.getInstance().seed();
 
         CubeEvents.CUBE_JOIN.register(CubeCraftPlusClient::loadRemoteData);
@@ -70,6 +72,7 @@ public class CubeCraftPlusClient implements ClientModInitializer {
     private static void loadRemoteData() {
         LOGGER.info("Loading data from Cubepanion");
         GameRegistry.getInstance().load();
+        MapRegistry.getInstance().load();
         AutoVoteConfigs.getInstance().load();
         LeaderboardSubmitManager.getInstance().loadConfiguration();
         ChestFinderManager.getInstance().loadLocations();

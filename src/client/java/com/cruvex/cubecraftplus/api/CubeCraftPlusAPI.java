@@ -2,6 +2,7 @@ package com.cruvex.cubecraftplus.api;
 
 import com.cruvex.cubecraftplus.debug.Debug;
 import com.cruvex.cubecraftplus.game.Game;
+import com.cruvex.cubecraftplus.game.GameMap;
 import com.cruvex.cubecraftplus.leaderboard.Leaderboard;
 import com.cruvex.cubecraftplus.leaderboard.LeaderboardRow;
 import com.cruvex.cubecraftplus.leaderboard.PlayerLeaderboard;
@@ -45,6 +46,11 @@ public class CubeCraftPlusAPI {
     /** Every game the API tracks, or null when it answers 404. */
     public CompletableFuture<@Nullable List<Game>> fetchGames() {
         return get("/api/games", Game[].class).thenApply(games -> games == null ? null : List.of(games));
+    }
+
+    /** Every map of every game, or null when it answers 404. */
+    public CompletableFuture<@Nullable List<GameMap>> fetchMaps() {
+        return get("/api/maps", GameMap[].class).thenApply(maps -> maps == null ? null : List.of(maps));
     }
 
     /** Places {@code lower} to {@code upper} of a game's current board. */

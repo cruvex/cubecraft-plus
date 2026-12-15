@@ -22,6 +22,7 @@
   "cubecraftplus.general.partysplit.map.menu": "Let me pick",
   "cubecraftplus.partysplit.title": "Party split",
   "cubecraftplus.partysplit.warning": "Not on your team: %s",
+  "cubecraftplus.partysplit.toobig": "Your party of %s doesn't fit in one team of %s on %s",
   "cubecraftplus.partysplit.requeue": "Not on your team: %s. Finding another map...",
   "cubecraftplus.partysplit.notowner": "Only the party owner can re-queue the party.",
   "cubecraftplus.partysplit.toomany": "Re-queued too many times in a row, stopping.",

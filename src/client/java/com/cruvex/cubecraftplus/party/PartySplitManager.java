@@ -8,6 +8,8 @@ import com.cruvex.cubecraftplus.game.CubeCraftManager;
 import com.cruvex.cubecraftplus.game.CubeEvents;
 import com.cruvex.cubecraftplus.game.Game;
 import com.cruvex.cubecraftplus.game.GameManager;
+import com.cruvex.cubecraftplus.game.GameMap;
+import com.cruvex.cubecraftplus.game.MapRegistry;
 import com.cruvex.cubecraftplus.gui.toast.ModToast;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
@@ -39,8 +41,8 @@ public class PartySplitManager {
     private static final Pattern TEAM_JOINED = Pattern.compile("^You have joined " + COLOUR + "(?: with (.+))?\\.$");
     private static final Pattern NAME = Pattern.compile("[a-zA-Z0-9_]{2,16}");
 
-    /** A team of 4 in a line of 3-wide cages a block apart: 12 between the end cages, plus room to move in them. */
-    private static final double TEAMMATE_DISTANCE = 15;
+    /** For a map the API doesn't know: a team of 4 in a line of 3-wide cages a block apart, plus room to move in them. */
+    private static final double DEFAULT_TEAMMATE_DISTANCE = 15;
     /** Lets members still arriving land in their cage before positions are compared. */
     private static final int SETTLE_TICKS = 20;
     /** Longest wait for members still arriving; whoever is missing by then is left out. */
@@ -139,17 +141,28 @@ public class PartySplitManager {
         if (self == null || game == null || game.isLobby() || games.getPhase() != GameManager.Phase.PRE_GAME
                 || games.isInPreLobby()) return;
 
+        String map = games.getCurrentMap();
+        GameMap known = map == null ? null : MapRegistry.getInstance().find(game, map);
+        // Members leave the client out
+        int partySize = PartyManager.getInstance().getMembers().size() + 1;
+        if (known != null && partySize > known.teamSize()) {
+            Debug.log("Party split: ignored, party of {} can't fit a team of {} on {}", partySize, known.teamSize(), map);
+            warn(Component.translatable("cubecraftplus.partysplit.toobig", partySize, known.teamSize(), map));
+            return;
+        }
+
+        double limit = known == null ? DEFAULT_TEAMMATE_DISTANCE : known.maxTeammateDistance();
         List<String> apart = new ArrayList<>();
         List<String> distances = new ArrayList<>();
         present.forEach((key, member) -> {
             float distance = member.distanceTo(self);
             boolean named = namedTeammates.contains(key);
             distances.add(String.format(Locale.ROOT, "%s %.1f%s", member.getScoreboardName(), distance, named ? " (named)" : ""));
-            if (!named && distance > TEAMMATE_DISTANCE) {
+            if (!named && distance > limit) {
                 apart.add(member.getScoreboardName());
             }
         });
-        Debug.log("Party split: distances {}", distances);
+        Debug.log("Party split: distances {} on {}, limit {}{}", distances, map, limit, known == null ? " (unknown map)" : "");
         List<String> missing = PartyManager.getInstance().getMembers().stream()
                 .filter(name -> !present.containsKey(name.toLowerCase(Locale.ROOT)))
                 .toList();
@@ -177,12 +190,15 @@ public class PartySplitManager {
             return;
         }
 
-        Component warning = Component.translatable("cubecraftplus.partysplit.warning", names);
-        Chat.send(warning.copy().withStyle(ChatFormatting.RED));
+        warn(Component.translatable("cubecraftplus.partysplit.warning", names));
         if (config.action == PartySplitConfig.Action.REQUEUE) {
             String reason = party.isOwner() ? "cubecraftplus.partysplit.toomany" : "cubecraftplus.partysplit.notowner";
             Chat.send(Component.translatable(reason).withStyle(ChatFormatting.GRAY));
         }
+    }
+
+    private static void warn(Component warning) {
+        Chat.send(warning.copy().withStyle(ChatFormatting.RED));
         ModToast.show(null, Component.translatable("cubecraftplus.partysplit.title"), warning);
     }
 
