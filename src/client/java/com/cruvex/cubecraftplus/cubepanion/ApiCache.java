@@ -24,6 +24,8 @@ public class ApiCache {
 
     private static final Logger LOGGER = CubeCraftPlusClient.LOGGER;
 
+    private static final String BUNDLED_FOLDER = "assets/cubecraft-plus/bundled/";
+
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     private static ApiCache instance;
@@ -99,12 +101,12 @@ public class ApiCache {
         }
     }
 
-    public <T> List<T> readBundled(String resource, TypeToken<List<T>> type) {
+    public <T> List<T> readBundled(String fileName, TypeToken<List<T>> type) {
         Optional<Path> path = FabricLoader.getInstance()
                 .getModContainer(CubeCraftPlusClient.MOD_ID)
-                .flatMap(container -> container.findPath(resource));
+                .flatMap(container -> container.findPath(BUNDLED_FOLDER + fileName));
         if (path.isEmpty()) {
-            LOGGER.warn("Bundled {} is missing from the mod jar", resource);
+            LOGGER.warn("Bundled {} is missing from the mod jar", fileName);
             return List.of();
         }
 
@@ -112,7 +114,7 @@ public class ApiCache {
             List<T> value = GSON.fromJson(reader, type);
             return value == null ? List.of() : value;
         } catch (IOException | JsonParseException e) {
-            LOGGER.warn("Failed to read bundled {}", resource, e);
+            LOGGER.warn("Failed to read bundled {}", fileName, e);
             return List.of();
         }
     }

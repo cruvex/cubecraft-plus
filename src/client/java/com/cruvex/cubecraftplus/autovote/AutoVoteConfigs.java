@@ -17,7 +17,7 @@ public class AutoVoteConfigs {
     private static final Logger LOGGER = CubeCraftPlusClient.LOGGER;
 
     private static final String CACHE = "auto_vote";
-    private static final String BUNDLED = "assets/cubecraft-plus/auto_vote.json";
+    private static final String BUNDLED = "auto_vote.json";
     private static final TypeToken<List<AutoVoteConfiguration>> CONFIGS = new TypeToken<>() {};
 
     private static AutoVoteConfigs instance;

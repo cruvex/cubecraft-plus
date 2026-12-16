@@ -89,7 +89,7 @@ tasks.register("updateBundledGames") {
 	description = "Refreshes the bundled games.json offline seed from the CubeCraft+ API"
 
 	val endpoint = (findProperty("games_url") as String?) ?: "https://cubecraftplus.net/api/games"
-	val target = layout.projectDirectory.file("src/main/resources/assets/cubecraft-plus/games.json").asFile
+	val target = layout.projectDirectory.file("src/main/resources/assets/cubecraft-plus/bundled/games.json").asFile
 	val projectDir = layout.projectDirectory.asFile
 	// Only what the Game record models; the API also sends lastSnapshot
 	val fields = listOf("id", "name", "displayName", "aliases", "active", "scoreType", "mode", "flags")

@@ -16,7 +16,7 @@ public class DecorativeChests {
     private static final Logger LOGGER = CubeCraftPlusClient.LOGGER;
 
     private static final String CACHE = "decorative_chests";
-    private static final String BUNDLED = "assets/cubecraft-plus/decorative_chests.json";
+    private static final String BUNDLED = "decorative_chests.json";
     private static final TypeToken<List<DecorativeChest>> CHESTS = new TypeToken<>() {};
 
     private static DecorativeChests instance;

@@ -20,7 +20,7 @@ public class GameRegistry {
 
     /** Not "games", which holds Cubepanion's format. */
     private static final String CACHE = "games-v2";
-    private static final String BUNDLED = "assets/cubecraft-plus/games.json";
+    private static final String BUNDLED = "games.json";
     private static final TypeToken<List<Game>> GAMES = new TypeToken<>() {};
     /** Not a game to the API, but the sidebar names it: "CubeCraft". */
     private static final Game MAIN_LOBBY = new Game(13, "main_lobby", "Main Lobby", List.of("cubecraft"), false, "",

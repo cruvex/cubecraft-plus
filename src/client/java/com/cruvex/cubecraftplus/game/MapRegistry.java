@@ -18,7 +18,7 @@ public class MapRegistry {
     private static final Logger LOGGER = CubeCraftPlusClient.LOGGER;
 
     private static final String CACHE = "maps";
-    private static final String BUNDLED = "assets/cubecraft-plus/maps.json";
+    private static final String BUNDLED = "maps.json";
     private static final TypeToken<List<GameMap>> MAPS = new TypeToken<>() {};
 
     private static MapRegistry instance;
