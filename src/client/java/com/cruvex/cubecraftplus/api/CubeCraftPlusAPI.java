@@ -1,5 +1,6 @@
 package com.cruvex.cubecraftplus.api;
 
+import com.cruvex.cubecraftplus.chestfinder.DecorativeChest;
 import com.cruvex.cubecraftplus.debug.Debug;
 import com.cruvex.cubecraftplus.game.Game;
 import com.cruvex.cubecraftplus.game.GameMap;
@@ -51,6 +52,12 @@ public class CubeCraftPlusAPI {
     /** Every map of every game, or null when it answers 404. */
     public CompletableFuture<@Nullable List<GameMap>> fetchMaps() {
         return get("/api/maps", GameMap[].class).thenApply(maps -> maps == null ? null : List.of(maps));
+    }
+
+    /** The main lobby's decorative chests, or null when the API answers 404. */
+    public CompletableFuture<@Nullable List<DecorativeChest>> fetchDecorativeChests() {
+        return get("/api/lobby/decorative-chests", DecorativeChest[].class)
+                .thenApply(chests -> chests == null ? null : List.of(chests));
     }
 
     /** Places {@code lower} to {@code upper} of a game's current board. */

@@ -2,7 +2,6 @@ package com.cruvex.cubecraftplus.cubepanion;
 
 import com.cruvex.cubecraftplus.CubeCraftPlusClient;
 import com.cruvex.cubecraftplus.autovote.AutoVoteConfiguration;
-import com.cruvex.cubecraftplus.chestfinder.ChestLocation;
 import com.cruvex.cubecraftplus.debug.Debug;
 import com.cruvex.cubecraftplus.game.Game;
 import com.cruvex.cubecraftplus.leaderboard.LeaderboardConfiguration;
@@ -25,15 +24,13 @@ public class CubepanionAPI {
 
     private static final Logger LOGGER = CubeCraftPlusClient.LOGGER;
 
-    private static final String BASE_URL = "https://cubepanion.ameliah.art/api";
-    private static final String BASE_URL_V2 = BASE_URL + "/v2";
+    private static final String BASE_URL = "https://cubepanion.ameliah.art/api/v2";
 
     // Served from Cubepanion's repo rather than its API
     private static final String AUTO_VOTE_CONFIG_URL =
             "https://raw.githubusercontent.com/Fesaa/Cubepanion/refs/heads/main/config/auto_vote.json";
 
     private static final TypeToken<List<AutoVoteConfiguration>> AUTO_VOTE_CONFIGS = new TypeToken<>() {};
-    private static final TypeToken<List<ChestLocation>> CHEST_LOCATIONS = new TypeToken<>() {};
     private static final TypeToken<LeaderboardConfiguration> LEADERBOARD_CONFIG = TypeToken.get(LeaderboardConfiguration.class);
 
     private static final HttpClient client = HttpClient.newHttpClient();
@@ -56,16 +53,12 @@ public class CubepanionAPI {
     }
 
     public CompletableFuture<LeaderboardConfiguration> fetchLeaderboardConfiguration() {
-        return get(BASE_URL_V2 + "/Leaderboard/config", LEADERBOARD_CONFIG);
-    }
-
-    public CompletableFuture<List<ChestLocation>> fetchChestLocations() {
-        return get(BASE_URL + "/Chests", CHEST_LOCATIONS);
+        return get(BASE_URL + "/Leaderboard/config", LEADERBOARD_CONFIG);
     }
 
     public CompletableFuture<Void> submit(Game game, List<LeaderboardRow> entries, String playerUuid) {
         String json = gson.toJson(new Submission(playerUuid, game.id(), entries));
-        HttpRequest request = request(BASE_URL_V2 + "/Leaderboard")
+        HttpRequest request = request(BASE_URL + "/Leaderboard")
                 .POST(HttpRequest.BodyPublishers.ofString(json))
                 .build();
 

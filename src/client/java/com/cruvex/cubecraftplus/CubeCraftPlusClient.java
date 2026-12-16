@@ -5,6 +5,7 @@ import com.cruvex.cubecraftplus.autovote.AutoVoteManager;
 import com.cruvex.cubecraftplus.autovote.MenuTracker;
 import com.cruvex.cubecraftplus.chat.ChatQueryManager;
 import com.cruvex.cubecraftplus.chestfinder.ChestFinderManager;
+import com.cruvex.cubecraftplus.chestfinder.DecorativeChests;
 import com.cruvex.cubecraftplus.commands.CommandManager;
 import com.cruvex.cubecraftplus.config.ConfigManager;
 import com.cruvex.cubecraftplus.cubesocket.CubeSocket;
@@ -42,6 +43,7 @@ public class CubeCraftPlusClient implements ClientModInitializer {
         GameRegistry.getInstance().seed();
         MapRegistry.getInstance().seed();
         AutoVoteConfigs.getInstance().seed();
+        DecorativeChests.getInstance().seed();
 
         CubeEvents.CUBE_JOIN.register(CubeCraftPlusClient::loadRemoteData);
         CubeSocketEvents.SOCKET_RELOAD_REQUEST.register(CubeCraftPlusClient::loadRemoteData);
@@ -74,7 +76,7 @@ public class CubeCraftPlusClient implements ClientModInitializer {
         GameRegistry.getInstance().load();
         MapRegistry.getInstance().load();
         AutoVoteConfigs.getInstance().load();
+        DecorativeChests.getInstance().load();
         LeaderboardSubmitManager.getInstance().loadConfiguration();
-        ChestFinderManager.getInstance().loadLocations();
     }
 }
