@@ -1,7 +1,7 @@
 package com.cruvex.cubecraftplus.autovote;
 
 import com.cruvex.cubecraftplus.CubeCraftPlusClient;
-import com.cruvex.cubecraftplus.cubepanion.ApiCache;
+import com.cruvex.cubecraftplus.api.ApiCache;
 import com.cruvex.cubecraftplus.cubepanion.CubepanionAPI;
 import com.cruvex.cubecraftplus.game.Game;
 import com.google.gson.reflect.TypeToken;

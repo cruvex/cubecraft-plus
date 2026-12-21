@@ -1,8 +1,8 @@
 package com.cruvex.cubecraftplus.chestfinder;
 
 import com.cruvex.cubecraftplus.CubeCraftPlusClient;
+import com.cruvex.cubecraftplus.api.ApiCache;
 import com.cruvex.cubecraftplus.api.CubeCraftPlusAPI;
-import com.cruvex.cubecraftplus.cubepanion.ApiCache;
 import com.google.gson.reflect.TypeToken;
 import net.minecraft.core.BlockPos;
 import org.slf4j.Logger;

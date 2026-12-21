@@ -1,4 +1,4 @@
-package com.cruvex.cubecraftplus.cubepanion;
+package com.cruvex.cubecraftplus.api;
 
 import com.cruvex.cubecraftplus.CubeCraftPlusClient;
 import com.cruvex.cubecraftplus.debug.Debug;

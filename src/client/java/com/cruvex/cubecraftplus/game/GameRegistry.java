@@ -1,8 +1,8 @@
 package com.cruvex.cubecraftplus.game;
 
 import com.cruvex.cubecraftplus.CubeCraftPlusClient;
+import com.cruvex.cubecraftplus.api.ApiCache;
 import com.cruvex.cubecraftplus.api.CubeCraftPlusAPI;
-import com.cruvex.cubecraftplus.cubepanion.ApiCache;
 import com.google.gson.reflect.TypeToken;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
