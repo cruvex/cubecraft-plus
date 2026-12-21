@@ -25,6 +25,7 @@ public class MapRegistry {
 
     // Replaced on reload, never mutated: the client thread reads it while an HTTP thread writes
     private volatile Map<String, GameMap> mapsByName = Map.of();
+    private volatile ApiCache.Source source = ApiCache.Source.BUNDLED;
 
     public static MapRegistry getInstance() {
         if (instance == null) {
@@ -37,10 +38,19 @@ public class MapRegistry {
         return mapsByName.get(key(game.id(), name));
     }
 
+    public int size() {
+        return mapsByName.size();
+    }
+
+    public ApiCache.Source source() {
+        return source;
+    }
+
     /** Fills in from the last good fetch, falling back to the copy bundled in the jar. */
     public void seed() {
         List<GameMap> cached = ApiCache.getInstance().read(CACHE, MAPS, false);
         List<GameMap> maps = cached.isEmpty() ? ApiCache.getInstance().readBundled(BUNDLED, MAPS) : cached;
+        source = cached.isEmpty() ? ApiCache.Source.BUNDLED : ApiCache.Source.CACHE;
         if (!maps.isEmpty()) {
             index(maps);
             LOGGER.info("Seeded {} maps from {}", maps.size(), cached.isEmpty() ? "the bundled copy" : "cache");
@@ -55,6 +65,7 @@ public class MapRegistry {
                     }
 
                     index(maps);
+                    source = ApiCache.Source.API;
                     ApiCache.getInstance().write(CACHE, maps);
                     LOGGER.info("Loaded {} maps", maps.size());
                 })

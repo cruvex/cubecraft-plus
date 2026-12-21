@@ -24,6 +24,7 @@ public class AutoVoteConfigs {
 
     // Replaced on reload, never mutated: the client thread reads this while an HTTP thread writes
     private volatile List<AutoVoteConfiguration> configurations = List.of();
+    private volatile ApiCache.Source source = ApiCache.Source.BUNDLED;
 
     public static AutoVoteConfigs getInstance() {
         if (instance == null) {
@@ -34,6 +35,10 @@ public class AutoVoteConfigs {
 
     public List<AutoVoteConfiguration> all() {
         return configurations;
+    }
+
+    public ApiCache.Source source() {
+        return source;
     }
 
     public @Nullable AutoVoteConfiguration find(@Nullable Game game) {
@@ -53,6 +58,7 @@ public class AutoVoteConfigs {
     public void seed() {
         List<AutoVoteConfiguration> cached = sanitize(ApiCache.getInstance().read(CACHE, CONFIGS, true));
         configurations = cached.isEmpty() ? sanitize(ApiCache.getInstance().readBundled(BUNDLED, CONFIGS)) : cached;
+        source = cached.isEmpty() ? ApiCache.Source.BUNDLED : ApiCache.Source.CACHE;
         LOGGER.info("Seeded {} autovote configurations from {}",
                 configurations.size(), cached.isEmpty() ? "the bundled copy" : "cache");
     }
@@ -68,6 +74,7 @@ public class AutoVoteConfigs {
                     }
 
                     configurations = sanitized;
+                    source = ApiCache.Source.API;
                     ApiCache.getInstance().write(CACHE, sanitized);
                     LOGGER.info("Loaded {} autovote configurations", sanitized.size());
                 })

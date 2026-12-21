@@ -22,6 +22,9 @@ import java.util.Optional;
 /** Offline copies of fetched data: the last good fetch on disk, and the copy bundled in the jar. */
 public class ApiCache {
 
+    /** Where the data in use came from. */
+    public enum Source { BUNDLED, CACHE, API }
+
     private static final Logger LOGGER = CubeCraftPlusClient.LOGGER;
 
     private static final String BUNDLED_FOLDER = "assets/cubecraft-plus/bundled/";

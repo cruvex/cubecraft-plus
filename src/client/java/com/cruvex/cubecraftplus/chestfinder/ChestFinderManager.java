@@ -24,6 +24,7 @@ import org.slf4j.Logger;
 
 import java.util.HashSet;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /** Reports and highlights every main lobby chest that isn't decorative: normally just the hidden one. */
 public class ChestFinderManager {
@@ -59,6 +60,13 @@ public class ChestFinderManager {
 
     private static ModConfig.ChestFinderConfig config() {
         return ConfigManager.getInstance().getConfig().chestFinder;
+    }
+
+    /** One-line state for {@code /ccp debug state}. */
+    public String describeState() {
+        if (!inLobby) return "not in the lobby";
+        if (hiddenChests.isEmpty()) return "none loaded";
+        return hiddenChests.stream().map(BlockPos::toShortString).collect(Collectors.joining(" | "));
     }
 
     private void onServerJoin() {

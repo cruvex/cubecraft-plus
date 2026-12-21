@@ -23,6 +23,7 @@ public class DecorativeChests {
 
     // Volatile and never mutated: the client thread reads it while an HTTP thread replaces it
     private volatile Set<BlockPos> positions = Set.of();
+    private volatile ApiCache.Source source = ApiCache.Source.BUNDLED;
 
     public static DecorativeChests getInstance() {
         if (instance == null) {
@@ -35,10 +36,19 @@ public class DecorativeChests {
         return positions.contains(pos);
     }
 
+    public int size() {
+        return positions.size();
+    }
+
+    public ApiCache.Source source() {
+        return source;
+    }
+
     public void seed() {
         List<DecorativeChest> cached = ApiCache.getInstance().read(CACHE, CHESTS, false);
         List<DecorativeChest> chests = cached.isEmpty() ? ApiCache.getInstance().readBundled(BUNDLED, CHESTS) : cached;
         index(chests);
+        source = cached.isEmpty() ? ApiCache.Source.BUNDLED : ApiCache.Source.CACHE;
         LOGGER.info("Seeded {} decorative chests from {}", chests.size(), cached.isEmpty() ? "the bundled copy" : "cache");
     }
 
@@ -49,6 +59,7 @@ public class DecorativeChests {
                     if (chests == null || chests.isEmpty()) return;
 
                     index(chests);
+                    source = ApiCache.Source.API;
                     ApiCache.getInstance().write(CACHE, chests);
                     LOGGER.info("Loaded {} decorative chests", chests.size());
                 })
