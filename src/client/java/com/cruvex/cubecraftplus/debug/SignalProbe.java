@@ -148,7 +148,7 @@ public class SignalProbe {
         CubeEvents.GAME_START.register(game -> signal("GAME_START", "game={}", game.name()));
         CubeEvents.CLIENT_DEATH.register(game -> signal("CLIENT_DEATH", "game={}", game.name()));
         CubeEvents.CLIENT_ELIMINATED.register(
-                game -> signal("CLIENT_ELIMINATED", "game={}", game.name()));
+                (game, at) -> signal("CLIENT_ELIMINATED", "game={} at={}", game.name(), at));
         CubeEvents.GAME_END.register((game, winner) ->
                 signal("GAME_END", "game={} winner={}", game.name(), winner == null ? "?" : winner));
     }

@@ -12,6 +12,10 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.scores.DisplaySlot;
 import org.jetbrains.annotations.Nullable;
 
+import java.time.Instant;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -37,6 +41,8 @@ public class GameManager {
     private static final int HANDOVER_TICKS = 1;
     /** A death that has not respawned within this is final. */
     private static final int RESPAWN_TIMEOUT_TICKS = 160;
+    /** A win can be announced just after the run ends, so wait this long before calling it an elimination. */
+    private static final int WIN_TIMEOUT_TICKS = 10;
     private static final long NEVER = Long.MIN_VALUE;
     private static final String SIDEBAR_MAP_LABEL = "Map:";
     /** The join code row only private games have, e.g. "/pg 400 052". */
@@ -74,6 +80,10 @@ public class GameManager {
     private long deathRespawnTick = NEVER;
     /** Set while waiting to see whether a death respawns. */
     private long pendingDeathTick = NEVER;
+    private @Nullable Instant pendingDeathAt;
+    /** Set while waiting to see whether the run ended in a win. */
+    private long runEndedTick = NEVER;
+    private @Nullable Instant runEndedAt;
 
     public static GameManager getInstance() {
         if (instance == null) {
@@ -144,8 +154,10 @@ public class GameManager {
         }
 
         if (pendingDeathTick != NEVER && since(pendingDeathTick) > RESPAWN_TIMEOUT_TICKS) {
-            pendingDeathTick = NEVER;
             eliminate("died without respawning");
+        }
+        if (runEndedTick != NEVER && since(runEndedTick) > WIN_TIMEOUT_TICKS) {
+            eliminate("run ended");
         }
 
         if (decisionDelay < 0) {
@@ -193,9 +205,10 @@ public class GameManager {
             startGame(readSidebarGame(), "chat");
         } else if (text.contains(WIN_MESSAGE)) {
             endGame(parseWinner(text));
-        } else if (text.startsWith(CLIENT_DONE_MESSAGE)) {
+        } else if (text.startsWith(CLIENT_DONE_MESSAGE) && phase == Phase.IN_GAME) {
             // Backstop for a run that ended without a death or a win
-            eliminate("run ended");
+            runEndedTick = tick;
+            runEndedAt = Instant.now();
         }
     }
 
@@ -212,6 +225,7 @@ public class GameManager {
             onSpectator();
         } else if (pendingDeathTick != NEVER) {
             pendingDeathTick = NEVER;
+            pendingDeathAt = null;
             Debug.log("Respawned into {}", currentGame == null ? "none" : currentGame.name());
         }
     }
@@ -224,6 +238,7 @@ public class GameManager {
         // A survivable death arrives with a respawn that kept nothing (§4.4)
         if (since(deathRespawnTick) <= HANDOVER_TICKS) {
             pendingDeathTick = tick;
+            pendingDeathAt = Instant.now();
             Debug.log("Died in {}", currentGame.name());
             CubeEvents.CLIENT_DEATH.invoker().onClientDeath(currentGame);
         } else {
@@ -296,10 +311,14 @@ public class GameManager {
     private void eliminate(String reason) {
         if (phase != Phase.IN_GAME || currentGame == null) return;
 
+        // A death that never respawned was the end, so that is when the client went out
+        Instant at = pendingDeathAt != null ? pendingDeathAt : runEndedAt != null ? runEndedAt : Instant.now();
         phase = Phase.SPECTATING;
-        pendingDeathTick = NEVER;
-        Debug.log("Eliminated from {} ({})", currentGame.name(), reason);
-        CubeEvents.CLIENT_ELIMINATED.invoker().onClientEliminated(currentGame);
+        clearPending();
+        Debug.log("Eliminated from {} ({}), out since {}",
+                currentGame.name(), reason,
+                LocalTime.ofInstant(at, ZoneId.systemDefault()).truncatedTo(ChronoUnit.SECONDS));
+        CubeEvents.CLIENT_ELIMINATED.invoker().onClientEliminated(currentGame, at);
     }
 
     /** The game finished, as announced by the winner broadcast (§6). */
@@ -308,7 +327,7 @@ public class GameManager {
         if (phase != Phase.IN_GAME && phase != Phase.SPECTATING) return;
 
         phase = Phase.ENDED;
-        pendingDeathTick = NEVER;
+        clearPending();
         Debug.log("{} ended, won by {}", currentGame.name(), winner == null ? "unknown" : winner);
         CubeEvents.GAME_END.invoker().onGameEnd(currentGame, winner);
     }
@@ -325,7 +344,15 @@ public class GameManager {
         privateGame = false;
         nameUnread = false;
         triedTitle = null;
+        clearPending();
+    }
+
+    /** Stops waiting for a respawn or a win. */
+    private void clearPending() {
         pendingDeathTick = NEVER;
+        pendingDeathAt = null;
+        runEndedTick = NEVER;
+        runEndedAt = null;
     }
 
     /** Ticks since a moment, or {@link Long#MAX_VALUE} for {@link #NEVER}. */

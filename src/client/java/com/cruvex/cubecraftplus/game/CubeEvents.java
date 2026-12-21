@@ -4,6 +4,8 @@ import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
 import org.jetbrains.annotations.Nullable;
 
+import java.time.Instant;
+
 public final class CubeEvents {
 
     /** Joined CubeCraft itself. Fires once per connection, not per server switch. */
@@ -41,11 +43,11 @@ public final class CubeEvents {
                         for (ClientDeath cb : callbacks) cb.onClientDeath(game);
                     });
 
-    /** The client is out of the game for good. The game may still be running. */
+    /** The client is out of the game for good, since the given moment. The game may still be running. */
     public static final Event<ClientEliminated> CLIENT_ELIMINATED =
             EventFactory.createArrayBacked(ClientEliminated.class,
-                    callbacks -> (game) -> {
-                        for (ClientEliminated cb : callbacks) cb.onClientEliminated(game);
+                    callbacks -> (game, at) -> {
+                        for (ClientEliminated cb : callbacks) cb.onClientEliminated(game, at);
                     });
 
     /** The game finished. The winner is a player name, a team colour, or null when unread. */
@@ -82,7 +84,7 @@ public final class CubeEvents {
 
     @FunctionalInterface
     public interface ClientEliminated {
-        void onClientEliminated(Game game);
+        void onClientEliminated(Game game, Instant at);
     }
 
     @FunctionalInterface
