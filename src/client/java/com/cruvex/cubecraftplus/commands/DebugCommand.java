@@ -159,10 +159,8 @@ public final class DebugCommand {
                 .row("Game", game == null ? "none" : game.displayName() + " (" + game.name() + ", id " + game.id() + ")")
                 .row("Phase", lower(games.getPhase()))
                 .row("Map", games.getCurrentMap() == null ? "unknown" : games.getCurrentMap())
-                .row("Private", games.isPrivateGame() ? "yes" : "no");
-        if (game != null) {
-            report.row("Flags", game.flags().isEmpty() ? "none" : String.join(", ", game.flags()));
-        }
+                .row("Private", games.isPrivateGame() ? "yes" : "no")
+                .row("Flags", game == null || game.flags().isEmpty() ? "none" : String.join(", ", game.flags()));
 
         PartyManager party = PartyManager.getInstance();
         if (party.isInParty()) {
@@ -205,7 +203,7 @@ public final class DebugCommand {
     }
 
     private static String describeData(int count, ApiCache.Source source) {
-        return count + " from " + (source == ApiCache.Source.API ? "the API" : lower(source));
+        return count + " from " + lower(source);
     }
 
     private static String onOff(boolean enabled) {

@@ -53,7 +53,7 @@ public class MapRegistry {
         source = cached.isEmpty() ? ApiCache.Source.BUNDLED : ApiCache.Source.CACHE;
         if (!maps.isEmpty()) {
             index(maps);
-            LOGGER.info("Seeded {} maps from {}", maps.size(), cached.isEmpty() ? "the bundled copy" : "cache");
+            LOGGER.info("Seeded {} maps from {}", maps.size(), source);
         }
     }
 

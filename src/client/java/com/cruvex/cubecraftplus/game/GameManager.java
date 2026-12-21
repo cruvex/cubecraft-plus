@@ -59,6 +59,7 @@ public class GameManager {
         ENDED
     }
 
+    /** Null exactly while the phase is {@link Phase#NONE}. */
     private Game currentGame;
     private @Nullable String currentMap;
     private Phase phase = Phase.NONE;
@@ -79,11 +80,11 @@ public class GameManager {
     /** Last respawn that kept nothing. */
     private long deathRespawnTick = NEVER;
     /** Set while waiting to see whether a death respawns. */
-    private long pendingDeathTick = NEVER;
-    private @Nullable Instant pendingDeathAt;
+    private @Nullable Moment pendingDeath;
     /** Set while waiting to see whether the run ended in a win. */
-    private long runEndedTick = NEVER;
-    private @Nullable Instant runEndedAt;
+    private @Nullable Moment runEnded;
+
+    private record Moment(long tick, Instant time) {}
 
     public static GameManager getInstance() {
         if (instance == null) {
@@ -138,26 +139,13 @@ public class GameManager {
     private void onEndTick(Minecraft client) {
         tick++;
         if (nameUnread) retryUnreadName();
-        // The map rows arrive in their own packets, after the rebuild that decided the join
-        if (isWaitingToStart() && currentGame != null) {
-            String map = readSidebarMap();
-            if (map != null && !map.equals(currentMap)) {
-                // Another map on the same server arrives as a respawn, not a server switch
-                if (currentMap != null) joinGame(currentGame, "moved to another map");
-                currentMap = map;
-                Debug.log("Map is {}", map);
-            }
-            if (!privateGame && hasPrivateGameRow()) {
-                privateGame = true;
-                Debug.log("{} is a private game", currentGame.name());
-            }
-        }
+        if (isWaitingToStart()) readSidebarRows();
 
-        if (pendingDeathTick != NEVER && since(pendingDeathTick) > RESPAWN_TIMEOUT_TICKS) {
-            eliminate("died without respawning");
+        if (pendingDeath != null && since(pendingDeath.tick) > RESPAWN_TIMEOUT_TICKS) {
+            eliminate("died without respawning", pendingDeath.time);
         }
-        if (runEndedTick != NEVER && since(runEndedTick) > WIN_TIMEOUT_TICKS) {
-            eliminate("run ended");
+        if (runEnded != null && since(runEnded.tick) > WIN_TIMEOUT_TICKS) {
+            eliminate("run ended", pendingDeath != null ? pendingDeath.time : runEnded.time);
         }
 
         if (decisionDelay < 0) {
@@ -168,6 +156,21 @@ public class GameManager {
         if (decisionDelay-- > 0) return;
 
         decide();
+    }
+
+    /** Reads the map and the private game code, which arrive after the rebuild that decided the join. */
+    private void readSidebarRows() {
+        String map = readSidebarMap();
+        if (map != null && !map.equals(currentMap)) {
+            // Another map on the same server arrives as a respawn, not a server switch
+            if (currentMap != null) joinGame(currentGame, "moved to another map");
+            currentMap = map;
+            Debug.log("Map is {}", map);
+        }
+        if (!privateGame && hasPrivateGameRow()) {
+            privateGame = true;
+            Debug.log("{} is a private game", currentGame.name());
+        }
     }
 
     private void decide() {
@@ -185,7 +188,7 @@ public class GameManager {
         } else if (respawned && isWaitingToStart()) {
             phase = Phase.PRE_GAME;
             refineGame(game);
-            if (currentGame != null) CubeEvents.PRE_GAME_MOVE.invoker().onPreGameMove(currentGame);
+            CubeEvents.PRE_GAME_MOVE.invoker().onPreGameMove(currentGame);
         } else if (respawned && phase == Phase.LOBBY && Objects.equals(game, currentGame)) {
             // Still the same lobby, so its listeners shouldn't see a second join
             Debug.log("Respawned in the lobby");
@@ -207,8 +210,7 @@ public class GameManager {
             endGame(parseWinner(text));
         } else if (text.startsWith(CLIENT_DONE_MESSAGE) && phase == Phase.IN_GAME) {
             // Backstop for a run that ended without a death or a win
-            runEndedTick = tick;
-            runEndedAt = Instant.now();
+            runEnded = new Moment(tick, Instant.now());
         }
     }
 
@@ -223,26 +225,23 @@ public class GameManager {
 
         if (mode == GameType.SPECTATOR) {
             onSpectator();
-        } else if (pendingDeathTick != NEVER) {
-            pendingDeathTick = NEVER;
-            pendingDeathAt = null;
-            Debug.log("Respawned into {}", currentGame == null ? "none" : currentGame.name());
+        } else if (pendingDeath != null) {
+            pendingDeath = null;
+            Debug.log("Respawned into {}", currentGame.name());
         }
     }
 
     private void onSpectator() {
         // A handover passes through spectator without a death (§2.5)
-        if (since(connectTick) <= HANDOVER_TICKS) return;
-        if (phase != Phase.IN_GAME || currentGame == null) return;
+        if (phase != Phase.IN_GAME || since(connectTick) <= HANDOVER_TICKS) return;
 
         // A survivable death arrives with a respawn that kept nothing (§4.4)
         if (since(deathRespawnTick) <= HANDOVER_TICKS) {
-            pendingDeathTick = tick;
-            pendingDeathAt = Instant.now();
+            pendingDeath = new Moment(tick, Instant.now());
             Debug.log("Died in {}", currentGame.name());
             CubeEvents.CLIENT_DEATH.invoker().onClientDeath(currentGame);
         } else {
-            eliminate("moved to spectator");
+            eliminate("moved to spectator", Instant.now());
         }
     }
 
@@ -259,22 +258,20 @@ public class GameManager {
         }
 
         currentGame = game;
-        Debug.log("Joined {} ({})", game.name(), reason);
-        boolean noPreGameState = game.hasFlag(GameFlag.NO_PRE_GAME_STATE);
-        if (game.isLobby()) {
-            phase = Phase.LOBBY;
-        } else if (!noPreGameState && isGameRunning()) {
-            // Pulled into a game that had already started, as a party does to its members (§2.5)
-            phase = Phase.SPECTATING;
-            Debug.log("Joined {} already in progress, as a spectator", game.name());
-        } else {
-            phase = game.hasFlag(GameFlag.PRE_LOBBY) ? Phase.PRE_LOBBY : Phase.PRE_GAME;
-        }
+        phase = phaseOnJoin(game);
+        Debug.log("Joined {} ({}){}", game.name(), reason, phase == Phase.SPECTATING ? ", already in progress" : "");
         // Fired once the phase is known, so listeners don't take a running game for one that is waiting
         CubeEvents.GAME_JOIN.invoker().onGameJoin(game);
 
         // No cages and no pre-game lobby: arriving is the start
-        if (noPreGameState && phase == Phase.PRE_GAME) startGame(game, "no pre-game state");
+        if (game.hasFlag(GameFlag.NO_PRE_GAME_STATE)) startGame(game, "no pre-game state");
+    }
+
+    private static Phase phaseOnJoin(Game game) {
+        if (game.isLobby()) return Phase.LOBBY;
+        // Pulled into a game that had already started, as a party does to its members (§2.5)
+        if (!game.hasFlag(GameFlag.NO_PRE_GAME_STATE) && isGameRunning()) return Phase.SPECTATING;
+        return game.hasFlag(GameFlag.PRE_LOBBY) ? Phase.PRE_LOBBY : Phase.PRE_GAME;
     }
 
     /** Reads the sidebar again whenever its title changes, until it names a game. */
@@ -291,8 +288,7 @@ public class GameManager {
     private void refineGame(@Nullable Game game) {
         if (game == null || Objects.equals(game, currentGame)) return;
 
-        Debug.log("Game name refined from {} to {}",
-                currentGame == null ? "none" : currentGame.name(), game.name());
+        Debug.log("Game name refined from {} to {}", currentGame.name(), game.name());
         currentGame = game;
         CubeEvents.GAME_JOIN.invoker().onGameJoin(game);
     }
@@ -308,11 +304,7 @@ public class GameManager {
     }
 
     /** The client is out of the game for good, whether or not the game itself is over. */
-    private void eliminate(String reason) {
-        if (phase != Phase.IN_GAME || currentGame == null) return;
-
-        // A death that never respawned was the end, so that is when the client went out
-        Instant at = pendingDeathAt != null ? pendingDeathAt : runEndedAt != null ? runEndedAt : Instant.now();
+    private void eliminate(String reason, Instant at) {
         phase = Phase.SPECTATING;
         clearPending();
         Debug.log("Eliminated from {} ({}), out since {}",
@@ -323,7 +315,6 @@ public class GameManager {
 
     /** The game finished, as announced by the winner broadcast (§6). */
     private void endGame(@Nullable String winner) {
-        if (currentGame == null) return;
         if (phase != Phase.IN_GAME && phase != Phase.SPECTATING) return;
 
         phase = Phase.ENDED;
@@ -334,7 +325,7 @@ public class GameManager {
 
     /** Drop the current game without ending it. */
     private void leaveGame() {
-        if (currentGame != null && phase != Phase.NONE && phase != Phase.LOBBY && phase != Phase.ENDED) {
+        if (phase != Phase.NONE && phase != Phase.LOBBY && phase != Phase.ENDED) {
             Debug.log("Left {} before it finished", currentGame.name());
         }
 
@@ -347,12 +338,9 @@ public class GameManager {
         clearPending();
     }
 
-    /** Stops waiting for a respawn or a win. */
     private void clearPending() {
-        pendingDeathTick = NEVER;
-        pendingDeathAt = null;
-        runEndedTick = NEVER;
-        runEndedAt = null;
+        pendingDeath = null;
+        runEnded = null;
     }
 
     /** Ticks since a moment, or {@link Long#MAX_VALUE} for {@link #NEVER}. */
@@ -424,7 +412,6 @@ public class GameManager {
         return phase;
     }
 
-    /** Joined and not started yet, in the pre-game lobby or the cages. */
     public boolean isWaitingToStart() {
         return phase == Phase.PRE_LOBBY || phase == Phase.PRE_GAME;
     }

@@ -63,7 +63,7 @@ public class GameRegistry {
         source = cached.isEmpty() ? ApiCache.Source.BUNDLED : ApiCache.Source.CACHE;
         if (!games.isEmpty()) {
             index(games);
-            LOGGER.info("Seeded {} games from {}", games.size(), cached.isEmpty() ? "the bundled copy" : "cache");
+            LOGGER.info("Seeded {} games from {}", games.size(), source);
         }
     }
 

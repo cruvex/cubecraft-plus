@@ -64,7 +64,6 @@ public class ChestFinderManager {
         return ConfigManager.getInstance().getConfig().chestFinder;
     }
 
-    /** One-line state for {@code /ccp debug state}. */
     public String describeState() {
         if (!inLobby()) return "not in the lobby";
         if (hiddenChests.isEmpty()) return "none loaded";

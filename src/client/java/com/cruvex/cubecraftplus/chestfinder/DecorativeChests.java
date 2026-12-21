@@ -49,7 +49,7 @@ public class DecorativeChests {
         List<DecorativeChest> chests = cached.isEmpty() ? ApiCache.getInstance().readBundled(BUNDLED, CHESTS) : cached;
         index(chests);
         source = cached.isEmpty() ? ApiCache.Source.BUNDLED : ApiCache.Source.CACHE;
-        LOGGER.info("Seeded {} decorative chests from {}", chests.size(), cached.isEmpty() ? "the bundled copy" : "cache");
+        LOGGER.info("Seeded {} decorative chests from {}", chests.size(), source);
     }
 
     public void load() {

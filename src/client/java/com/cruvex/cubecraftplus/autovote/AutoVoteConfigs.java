@@ -59,8 +59,7 @@ public class AutoVoteConfigs {
         List<AutoVoteConfiguration> cached = sanitize(ApiCache.getInstance().read(CACHE, CONFIGS, true));
         configurations = cached.isEmpty() ? sanitize(ApiCache.getInstance().readBundled(BUNDLED, CONFIGS)) : cached;
         source = cached.isEmpty() ? ApiCache.Source.BUNDLED : ApiCache.Source.CACHE;
-        LOGGER.info("Seeded {} autovote configurations from {}",
-                configurations.size(), cached.isEmpty() ? "the bundled copy" : "cache");
+        LOGGER.info("Seeded {} autovote configurations from {}", configurations.size(), source);
     }
 
     public void load() {
