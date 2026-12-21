@@ -4,7 +4,7 @@ import com.cruvex.cubecraftplus.CubeCraftPlusClient;
 import com.cruvex.cubecraftplus.chat.Chat;
 import com.cruvex.cubecraftplus.config.ConfigManager;
 import com.cruvex.cubecraftplus.config.ModConfig;
-import com.cruvex.cubecraftplus.game.CubeEvents;
+import com.cruvex.cubecraftplus.debug.Debug;
 import com.cruvex.cubecraftplus.game.GameManager;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientBlockEntityEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -32,13 +32,18 @@ public class ChestFinderManager {
     private static final Logger LOGGER = CubeCraftPlusClient.LOGGER;
 
     private static final String ANNOUNCEMENT = "A chest has been hidden somewhere in the lobby with some goodies inside!";
+    /** The announcement can arrive just after the join, which already reported the chest. */
+    private static final long REPEAT_GAP_MILLIS = 10_000;
 
     private static final int HIGHLIGHT_STROKE = 0xFF55FF55;
     private static final int HIGHLIGHT_FILL = 0x4055FF55;
 
     private static ChestFinderManager instance;
 
+    private long lastReportAt;
     private boolean warnedOutdated;
+    /** Loaded, but not yet checked for being a gadget's. */
+    private final Set<BlockPos> newChests = new HashSet<>();
     private final Set<BlockPos> hiddenChests = new HashSet<>();
 
     public static ChestFinderManager getInstance() {
@@ -50,7 +55,6 @@ public class ChestFinderManager {
 
     public void init() {
         ClientPlayConnectionEvents.JOIN.register((_, _, _) -> onServerJoin());
-        CubeEvents.GAME_JOIN.register(_ -> hiddenChests.forEach(this::reportChest));
         ClientBlockEntityEvents.BLOCK_ENTITY_LOAD.register((blockEntity, _) -> onBlockEntityLoad(blockEntity));
         ClientReceiveMessageEvents.GAME.register((message, _) -> onMessage(message));
         ClientTickEvents.END_CLIENT_TICK.register(_ -> onEndTick());
@@ -73,6 +77,7 @@ public class ChestFinderManager {
 
     private void onServerJoin() {
         warnedOutdated = false;
+        newChests.clear();
         hiddenChests.clear();
     }
 
@@ -84,24 +89,43 @@ public class ChestFinderManager {
         if (DecorativeChests.getInstance().isDecorative(pos)) return;
 
         // A chest loads again along with its chunk
-        boolean isNew = hiddenChests.add(pos);
-        if (isNew) reportChest(pos);
+        if (!hiddenChests.contains(pos)) newChests.add(pos);
     }
 
     private void onMessage(Component message) {
-        if (message.getString().equals(ANNOUNCEMENT)) {
-            hiddenChests.forEach(this::reportChest);
-        }
+        if (!inLobby() || !message.getString().equals(ANNOUNCEMENT)) return;
+
+        boolean justReported = System.currentTimeMillis() - lastReportAt < REPEAT_GAP_MILLIS;
+        if (!justReported) hiddenChests.forEach(this::reportChest);
     }
 
     private void onEndTick() {
-        if (!inLobby()) return;
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null || !inLobby()) return;
 
-        forgetClaimedChests();
+        // An unloaded chunk reads as air, which doesn't mean the chest is gone
+        hiddenChests.removeIf(pos -> level.isLoaded(pos) && !level.getBlockState(pos).is(Blocks.CHEST));
+        newChests.removeIf(pos -> checkNewChest(level, pos));
         if (!config().enabled) return;
 
         if (hiddenChests.size() > 1 && !warnedOutdated) warnOutdated();
         if (config().highlight) hiddenChests.forEach(this::highlightChest);
+    }
+
+    /** Reports the chest unless it is a gadget's; false while its surroundings are still loading. */
+    private boolean checkNewChest(ClientLevel level, BlockPos pos) {
+        if (!EasterEggGadget.isReadable(level, pos)) return false;
+        if (!level.getBlockState(pos).is(Blocks.CHEST)) return true;
+
+        if (EasterEggGadget.surrounds(level, pos)) {
+            Debug.log("New chest at {}, ignored as a gadget", pos.toShortString());
+            return true;
+        }
+
+        Debug.log("New chest at {}", pos.toShortString());
+        hiddenChests.add(pos);
+        reportChest(pos);
+        return true;
     }
 
     private void warnOutdated() {
@@ -110,17 +134,10 @@ public class ChestFinderManager {
         Chat.send(Component.translatable("cubecraftplus.chestfinder.outdated").withStyle(ChatFormatting.YELLOW));
     }
 
-    private void forgetClaimedChests() {
-        ClientLevel level = Minecraft.getInstance().level;
-        if (level == null) return;
-
-        // An unloaded chunk reads as air, which doesn't mean the chest is gone
-        hiddenChests.removeIf(pos -> level.isLoaded(pos) && !level.getBlockState(pos).is(Blocks.CHEST));
-    }
-
     private void reportChest(BlockPos pos) {
-        if (!inLobby() || !config().enabled) return;
+        if (!config().enabled) return;
 
+        lastReportAt = System.currentTimeMillis();
         Chat.send(Component.translatable("cubecraftplus.chestfinder.found",
                         Component.literal(pos.toShortString()).withStyle(ChatFormatting.AQUA))
                 .withStyle(ChatFormatting.GREEN));
