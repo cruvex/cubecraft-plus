@@ -100,6 +100,8 @@ public class GameManager {
             return;
         }
 
+        // The new game is only known once the sidebar arrives, so until then there is none
+        leaveGame();
         // Consumed by the sidebar rebuild, which can land a tick or more later
         sawConnect = true;
     }

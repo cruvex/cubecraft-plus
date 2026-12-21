@@ -5,7 +5,7 @@ import com.cruvex.cubecraftplus.chat.Chat;
 import com.cruvex.cubecraftplus.config.ConfigManager;
 import com.cruvex.cubecraftplus.config.ModConfig;
 import com.cruvex.cubecraftplus.game.CubeEvents;
-import com.cruvex.cubecraftplus.game.Game;
+import com.cruvex.cubecraftplus.game.GameManager;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientBlockEntityEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
@@ -38,8 +38,6 @@ public class ChestFinderManager {
 
     private static ChestFinderManager instance;
 
-    // Not read from GameManager, which still names the old game right after a server switch
-    private boolean inLobby;
     private boolean warnedOutdated;
     private final Set<BlockPos> hiddenChests = new HashSet<>();
 
@@ -52,7 +50,7 @@ public class ChestFinderManager {
 
     public void init() {
         ClientPlayConnectionEvents.JOIN.register((_, _, _) -> onServerJoin());
-        CubeEvents.GAME_JOIN.register(this::onGameJoin);
+        CubeEvents.GAME_JOIN.register(_ -> hiddenChests.forEach(this::reportChest));
         ClientBlockEntityEvents.BLOCK_ENTITY_LOAD.register((blockEntity, _) -> onBlockEntityLoad(blockEntity));
         ClientReceiveMessageEvents.GAME.register((message, _) -> onMessage(message));
         ClientTickEvents.END_CLIENT_TICK.register(_ -> onEndTick());
@@ -64,20 +62,18 @@ public class ChestFinderManager {
 
     /** One-line state for {@code /ccp debug state}. */
     public String describeState() {
-        if (!inLobby) return "not in the lobby";
+        if (!inLobby()) return "not in the lobby";
         if (hiddenChests.isEmpty()) return "none loaded";
         return hiddenChests.stream().map(BlockPos::toShortString).collect(Collectors.joining(" | "));
     }
 
-    private void onServerJoin() {
-        inLobby = false;
-        warnedOutdated = false;
-        hiddenChests.clear();
+    private static boolean inLobby() {
+        return GameManager.getInstance().getPhase() == GameManager.Phase.LOBBY;
     }
 
-    private void onGameJoin(Game game) {
-        inLobby = game.isLobby();
-        hiddenChests.forEach(this::reportChest);
+    private void onServerJoin() {
+        warnedOutdated = false;
+        hiddenChests.clear();
     }
 
     /** Saves the chest even before the lobby is recognised, as it can arrive first. */
@@ -99,7 +95,7 @@ public class ChestFinderManager {
     }
 
     private void onEndTick() {
-        if (!inLobby) return;
+        if (!inLobby()) return;
 
         forgetClaimedChests();
         if (!config().enabled) return;
@@ -123,7 +119,7 @@ public class ChestFinderManager {
     }
 
     private void reportChest(BlockPos pos) {
-        if (!inLobby || !config().enabled) return;
+        if (!inLobby() || !config().enabled) return;
 
         Chat.send(Component.translatable("cubecraftplus.chestfinder.found",
                         Component.literal(pos.toShortString()).withStyle(ChatFormatting.AQUA))
