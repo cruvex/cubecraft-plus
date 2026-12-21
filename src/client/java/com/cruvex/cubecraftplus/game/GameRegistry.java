@@ -24,7 +24,7 @@ public class GameRegistry {
     private static final TypeToken<List<Game>> GAMES = new TypeToken<>() {};
     /** Not a game to the API, but the sidebar names it: "CubeCraft". */
     private static final Game MAIN_LOBBY = new Game(13, "main_lobby", "Main Lobby", List.of("cubecraft"), false, "",
-            null, List.of(GameFlag.NO_PRE_GAME_STATE.key()));
+            null, List.of());
 
     private static GameRegistry instance;
 

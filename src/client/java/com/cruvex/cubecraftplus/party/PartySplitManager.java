@@ -73,7 +73,9 @@ public class PartySplitManager {
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> client.execute(this::cancel));
         // The team line isn't always sent, so a team game's join and its move to the cages start the check too
         CubeEvents.GAME_JOIN.register(game -> {
-            if (game.isTeamGame()) startCheck("joined " + game.name());
+            if (game.isTeamGame() && GameManager.getInstance().isWaitingToStart()) {
+                startCheck("joined " + game.name());
+            }
         });
         CubeEvents.PRE_GAME_MOVE.register(game -> {
             // Teams can change on the way to the cages, so the pre lobby's team line may be outdated
@@ -84,6 +86,10 @@ public class PartySplitManager {
             cancel();
             requeues = 0;
         });
+    }
+
+    private static boolean isInPreLobby() {
+        return GameManager.getInstance().getPhase() == GameManager.Phase.PRE_LOBBY;
     }
 
     public boolean hidesMenus() {
@@ -97,7 +103,7 @@ public class PartySplitManager {
         if (!matcher.matches()) return;
 
         namedTeammates.clear();
-        if (matcher.group(1) != null && !GameManager.getInstance().isInPreLobby()) {
+        if (matcher.group(1) != null && !isInPreLobby()) {
             Matcher names = NAME.matcher(matcher.group(1));
             while (names.find()) {
                 namedTeammates.add(names.group().toLowerCase(Locale.ROOT));
@@ -110,7 +116,7 @@ public class PartySplitManager {
     private void startCheck(String reason) {
         if (config().action == PartySplitConfig.Action.NOTHING || !PartyManager.getInstance().isInParty()) return;
         // Everyone spawns together there, so positions say nothing until the move to the cages
-        if (GameManager.getInstance().isInPreLobby()) {
+        if (isInPreLobby()) {
             Debug.log("Party split: waiting for the cages, {}", reason);
             return;
         }
@@ -140,8 +146,7 @@ public class PartySplitManager {
         Game game = games.getCurrentGame();
         LocalPlayer self = Minecraft.getInstance().player;
         // Read at the verdict, as the team line can start a check before the join is decided
-        if (self == null || game == null || game.isLobby() || games.getPhase() != GameManager.Phase.PRE_GAME
-                || games.isInPreLobby()) return;
+        if (self == null || game == null || games.getPhase() != GameManager.Phase.PRE_GAME) return;
 
         // Read at the verdict too, as the sidebar's /pg row arrives after the join
         if (games.isPrivateGame()) {

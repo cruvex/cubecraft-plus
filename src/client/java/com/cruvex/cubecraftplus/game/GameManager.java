@@ -45,7 +45,9 @@ public class GameManager {
     /** Where the client is in the life of one game instance. */
     public enum Phase {
         NONE,
-        PRE_GAME,   // joined, waiting for the game to start
+        LOBBY,      // in the main lobby, which never starts
+        PRE_LOBBY,  // waiting in the lobby some games have before the cages
+        PRE_GAME,   // waiting in the cages for the game to start
         IN_GAME,    // running, with the client playing
         SPECTATING, // the client is out, but the game is still running
         ENDED
@@ -54,8 +56,10 @@ public class GameManager {
     private Game currentGame;
     private @Nullable String currentMap;
     private Phase phase = Phase.NONE;
-    private boolean inPreLobby;
     private boolean privateGame;
+    // Set while a join waits for a sidebar title it can read, with the last title tried
+    private boolean nameUnread;
+    private @Nullable String triedTitle;
 
     // Signals seen since the last decision, client thread only
     private boolean sawConnect;
@@ -121,8 +125,9 @@ public class GameManager {
 
     private void onEndTick(Minecraft client) {
         tick++;
+        if (nameUnread) retryUnreadName();
         // The map rows arrive in their own packets, after the rebuild that decided the join
-        if (phase == Phase.PRE_GAME && currentGame != null && !currentGame.isLobby()) {
+        if (isWaitingToStart() && currentGame != null) {
             String map = readSidebarMap();
             if (map != null && !map.equals(currentMap)) {
                 // Another map on the same server arrives as a respawn, not a server switch
@@ -163,10 +168,13 @@ public class GameManager {
         // A connect outranks a respawn, which a server switch also produces
         if (connected) {
             joinGame(game, "server switch");
-        } else if (respawned && phase == Phase.PRE_GAME) {
-            inPreLobby = false;
+        } else if (respawned && isWaitingToStart()) {
+            phase = Phase.PRE_GAME;
             refineGame(game);
             if (currentGame != null) CubeEvents.PRE_GAME_MOVE.invoker().onPreGameMove(currentGame);
+        } else if (respawned && phase == Phase.LOBBY && Objects.equals(game, currentGame)) {
+            // Still the same lobby, so its listeners shouldn't see a second join
+            Debug.log("Respawned in the lobby");
         } else if (respawned) {
             joinGame(game, "handed out in place");
         } else {
@@ -225,32 +233,41 @@ public class GameManager {
     private void joinGame(@Nullable Game game, String reason) {
         leaveGame();
 
-        currentGame = game;
-        phase = Phase.PRE_GAME;
-
         if (game == null) {
+            // Retried each tick, as the title can arrive after the rebuild
+            nameUnread = true;
+            triedTitle = Sidebar.title();
             Debug.log("Joined a game ({}), name not readable yet", reason);
             return;
         }
 
-        inPreLobby = game.hasFlag(GameFlag.PRE_LOBBY);
+        currentGame = game;
         Debug.log("Joined {} ({})", game.name(), reason);
+        boolean noPreGameState = game.hasFlag(GameFlag.NO_PRE_GAME_STATE);
+        if (game.isLobby()) {
+            phase = Phase.LOBBY;
+        } else if (!noPreGameState && isGameRunning()) {
+            // Pulled into a game that had already started, as a party does to its members (§2.5)
+            phase = Phase.SPECTATING;
+            Debug.log("Joined {} already in progress, as a spectator", game.name());
+        } else {
+            phase = game.hasFlag(GameFlag.PRE_LOBBY) ? Phase.PRE_LOBBY : Phase.PRE_GAME;
+        }
+        // Fired once the phase is known, so listeners don't take a running game for one that is waiting
         CubeEvents.GAME_JOIN.invoker().onGameJoin(game);
 
         // No cages and no pre-game lobby: arriving is the start
-        if (game.hasFlag(GameFlag.NO_PRE_GAME_STATE)) {
-            startGame(game, "no pre-game state");
-        } else if (isGameRunning()) {
-            joinedInProgress();
-        }
+        if (noPreGameState && phase == Phase.PRE_GAME) startGame(game, "no pre-game state");
     }
 
-    /** Pulled into a game that had already started, as a party does to its members (§2.5). */
-    private void joinedInProgress() {
-        if (currentGame == null || currentGame.isLobby()) return;
+    /** Reads the sidebar again whenever its title changes, until it names a game. */
+    private void retryUnreadName() {
+        String title = Sidebar.title();
+        if (Objects.equals(title, triedTitle)) return;
 
-        phase = Phase.SPECTATING;
-        Debug.log("Joined {} already in progress, as a spectator", currentGame.name());
+        triedTitle = title;
+        Game game = readSidebarGame();
+        if (game != null) joinGame(game, "name read late");
     }
 
     /** Same instance under a more specific name, e.g. " EggWars" becoming " Team EggWars". */
@@ -264,15 +281,10 @@ public class GameManager {
     }
 
     private void startGame(@Nullable Game game, String reason) {
-        if (phase != Phase.PRE_GAME) return;
-        // The lobby is a game to the API, but it never starts
-        if (currentGame != null && currentGame.isLobby()) return;
+        if (!isWaitingToStart()) return;
 
-        if (game != null) {
-            currentGame = game;
-        }
-        if (currentGame == null) return;
-
+        // The sidebar can name the game more precisely at the start
+        if (game != null && !game.isLobby()) currentGame = game;
         phase = Phase.IN_GAME;
         Debug.log("{} started ({})", currentGame.name(), reason);
         CubeEvents.GAME_START.invoker().onGameStart(currentGame);
@@ -290,7 +302,7 @@ public class GameManager {
 
     /** The game finished, as announced by the winner broadcast (§6). */
     private void endGame(@Nullable String winner) {
-        if (currentGame == null || currentGame.isLobby()) return;
+        if (currentGame == null) return;
         if (phase != Phase.IN_GAME && phase != Phase.SPECTATING) return;
 
         phase = Phase.ENDED;
@@ -301,16 +313,16 @@ public class GameManager {
 
     /** Drop the current game without ending it. */
     private void leaveGame() {
-        if (currentGame != null && !currentGame.isLobby()
-                && phase != Phase.NONE && phase != Phase.ENDED) {
+        if (currentGame != null && phase != Phase.NONE && phase != Phase.LOBBY && phase != Phase.ENDED) {
             Debug.log("Left {} before it finished", currentGame.name());
         }
 
         currentGame = null;
         currentMap = null;
         phase = Phase.NONE;
-        inPreLobby = false;
         privateGame = false;
+        nameUnread = false;
+        triedTitle = null;
         pendingDeathTick = NEVER;
     }
 
@@ -383,8 +395,9 @@ public class GameManager {
         return phase;
     }
 
-    public boolean isInPreLobby() {
-        return inPreLobby;
+    /** Joined and not started yet, in the pre-game lobby or the cages. */
+    public boolean isWaitingToStart() {
+        return phase == Phase.PRE_LOBBY || phase == Phase.PRE_GAME;
     }
 
     /** Read in pre-game from the sidebar's /pg join code and kept until the game is left. */
