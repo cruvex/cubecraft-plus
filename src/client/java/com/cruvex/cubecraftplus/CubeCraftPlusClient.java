@@ -31,9 +31,13 @@ import net.fabricmc.api.ClientModInitializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.net.URI;
+
 public class CubeCraftPlusClient implements ClientModInitializer {
 
     public static final String MOD_ID = "cubecraft-plus";
+
+    public static final URI DISCORD = URI.create("https://cubecraftplus.net/discord");
 
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
