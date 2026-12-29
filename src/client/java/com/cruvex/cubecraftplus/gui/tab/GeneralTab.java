@@ -1,11 +1,16 @@
 package com.cruvex.cubecraftplus.gui.tab;
 
+import com.cruvex.cubecraftplus.CubeCraftPlusClient;
 import com.cruvex.cubecraftplus.config.ModConfig;
 import com.cruvex.cubecraftplus.gui.screen.ConfigScreen;
 import com.cruvex.cubecraftplus.gui.widget.DropdownWidget;
 import net.minecraft.client.gui.components.CycleButton;
+import net.minecraft.client.gui.components.SpriteIconButton;
+import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 
+import java.net.URI;
 import java.util.List;
 import java.util.Locale;
 
@@ -13,6 +18,8 @@ import java.util.Locale;
 public class GeneralTab extends ConfigTab {
 
     private static final String LANG_PREFIX = "cubecraftplus.general.";
+    private static final URI DISCORD = URI.create("https://cubecraftplus.net/discord");
+    private static final Identifier DISCORD_ICON = Identifier.fromNamespaceAndPath(CubeCraftPlusClient.MOD_ID, "icon/discord");
 
     public GeneralTab(ConfigScreen screen, ModConfig config) {
         super(screen);
@@ -32,6 +39,19 @@ public class GeneralTab extends ConfigTab {
                     highlight.active = value;
                 }));
         list.addBig(highlight);
+
+        ModConfig.ChatConfig chat = config.chat;
+        list.addHeader(Component.translatable(LANG_PREFIX + "chat.title"));
+        list.addBig(toggle(LANG_PREFIX + "chat.hideannouncements", LANG_PREFIX + "chat.hideannouncements.tooltip",
+                chat.hideAnnouncements, value -> chat.hideAnnouncements = value),
+                SpriteIconButton.builder(Component.translatable(LANG_PREFIX + "chat.report"),
+                                ConfirmLinkScreen.confirmLink(screen, DISCORD, true), true)
+                        .sprite(DISCORD_ICON, 12, 9)
+                        .size(BUTTON_HEIGHT, BUTTON_HEIGHT)
+                        .withTootip()
+                        .build());
+        list.addBig(toggle(LANG_PREFIX + "chat.hidewelcome", LANG_PREFIX + "chat.hidewelcome.tooltip",
+                chat.hideWelcome, value -> chat.hideWelcome = value));
 
         ModConfig.ItemCooldownsConfig itemCooldowns = config.itemCooldowns;
         list.addHeader(Component.translatable(LANG_PREFIX + "itemcooldowns.title"));

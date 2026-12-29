@@ -1,5 +1,6 @@
 package com.cruvex.cubecraftplus.api;
 
+import com.cruvex.cubecraftplus.chat.ServerMessage;
 import com.cruvex.cubecraftplus.chestfinder.DecorativeChest;
 import com.cruvex.cubecraftplus.debug.Debug;
 import com.cruvex.cubecraftplus.game.Game;
@@ -58,6 +59,12 @@ public class CubeCraftPlusAPI {
     public CompletableFuture<@Nullable List<DecorativeChest>> fetchDecorativeChests() {
         return get("/api/lobby/decorative-chests", DecorativeChest[].class)
                 .thenApply(chests -> chests == null ? null : List.of(chests));
+    }
+
+    /** The messages CubeCraft sends on its own, or null when the API answers 404. */
+    public CompletableFuture<@Nullable List<ServerMessage>> fetchServerMessages() {
+        return get("/api/chat/server-messages", ServerMessage[].class)
+                .thenApply(messages -> messages == null ? null : List.of(messages));
     }
 
     /** Places {@code lower} to {@code upper} of a game's current board. */

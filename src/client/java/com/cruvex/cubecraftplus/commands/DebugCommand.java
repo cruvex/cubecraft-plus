@@ -3,6 +3,7 @@ package com.cruvex.cubecraftplus.commands;
 import com.cruvex.cubecraftplus.CubeCraftPlusClient;
 import com.cruvex.cubecraftplus.api.ApiCache;
 import com.cruvex.cubecraftplus.autovote.AutoVoteConfigs;
+import com.cruvex.cubecraftplus.chat.ServerMessages;
 import com.cruvex.cubecraftplus.chestfinder.ChestFinderManager;
 import com.cruvex.cubecraftplus.chestfinder.DecorativeChests;
 import com.cruvex.cubecraftplus.config.ConfigManager;
@@ -180,12 +181,14 @@ public final class DebugCommand {
         MapRegistry maps = MapRegistry.getInstance();
         AutoVoteConfigs autoVote = AutoVoteConfigs.getInstance();
         DecorativeChests chests = DecorativeChests.getInstance();
+        ServerMessages messages = ServerMessages.getInstance();
 
         return new DebugReport("data")
                 .row("Games", describeData(games.all().size(), games.source()))
                 .row("Maps", describeData(maps.size(), maps.source()))
                 .row("Auto vote", describeData(autoVote.all().size(), autoVote.source()))
                 .row("Decorative chests", describeData(chests.size(), chests.source()))
+                .row("Server messages", describeData(messages.size(), messages.source()))
                 .send(source);
     }
 
@@ -196,7 +199,9 @@ public final class DebugCommand {
                 .row("Chest finder", onOff(config.chestFinder.enabled) + ", highlight " + onOff(config.chestFinder.highlight))
                 .row("Auto vote", onOff(config.autoVote.enabled) + ", silent " + onOff(config.autoVote.silent))
                 .row("Split party", lower(config.partySplit.action) + ", new map " + lower(config.partySplit.map))
-                .row("Item cooldowns", onOff(config.itemCooldowns.enabled))
+                .row("Hide in chat", "announcements " + onOff(config.chat.hideAnnouncements)
+                        + ", welcome " + onOff(config.chat.hideWelcome))
+                .row("Item cooldowns",onOff(config.itemCooldowns.enabled))
                 .row("Leaderboard submit", onOff(config.leaderboardSubmit.enabled))
                 .row("Update check", onOff(config.updateCheck.enabled))
                 .send(source);

@@ -19,6 +19,15 @@ public class ModConfig {
 
     public PartySplitConfig partySplit = new PartySplitConfig();
 
+    public ChatConfig chat = new ChatConfig();
+
+    public static class ChatConfig {
+        public boolean hideAnnouncements = false;
+
+        /** The "Welcome to CubeCraft!" block sent on join. */
+        public boolean hideWelcome = false;
+    }
+
     /** What happens when the party lands on more than one team. */
     public static class PartySplitConfig {
         public Action action = Action.WARN;
@@ -79,6 +88,7 @@ public class ModConfig {
         if (updateCheck == null) updateCheck = new UpdateCheckConfig();
         if (cubeSocket == null) cubeSocket = new CubeSocketConfig();
         if (itemCooldowns == null) itemCooldowns = new ItemCooldownsConfig();
+        if (chat == null) chat = new ChatConfig();
         if (partySplit == null) partySplit = new PartySplitConfig();
         if (partySplit.action == null) partySplit.action = PartySplitConfig.Action.WARN;
         if (partySplit.map == null) partySplit.map = PartySplitConfig.MapChoice.RANDOM;

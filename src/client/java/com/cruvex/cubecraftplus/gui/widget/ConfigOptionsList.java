@@ -17,6 +17,7 @@ public class ConfigOptionsList extends ContainerObjectSelectionList<ConfigOption
 
     private static final int ITEM_HEIGHT = 25;
     private static final int ROW_WIDTH = 310;
+    private static final int WIDGET_GAP = 4;
     private static final int LINE_HEIGHT = 9;
 
     private final Screen screen;
@@ -36,7 +37,13 @@ public class ConfigOptionsList extends ContainerObjectSelectionList<ConfigOption
     /** Adds a single widget spanning the full row width. */
     public void addBig(AbstractWidget widget) {
         widget.setWidth(ROW_WIDTH);
-        this.addEntry(new WidgetEntry(this.screen, widget));
+        this.addEntry(new WidgetEntry(this.screen, List.of(widget)));
+    }
+
+    /** Adds a widget filling the row up to a small button at its end. */
+    public void addBig(AbstractWidget widget, AbstractWidget button) {
+        widget.setWidth(ROW_WIDTH - WIDGET_GAP - button.getWidth());
+        this.addEntry(new WidgetEntry(this.screen, List.of(widget, button)));
     }
 
     @Override
@@ -49,27 +56,31 @@ public class ConfigOptionsList extends ContainerObjectSelectionList<ConfigOption
 
     protected static class WidgetEntry extends AbstractEntry {
         private final Screen screen;
-        private final AbstractWidget widget;
+        private final List<AbstractWidget> widgets;
 
-        WidgetEntry(Screen screen, AbstractWidget widget) {
+        WidgetEntry(Screen screen, List<AbstractWidget> widgets) {
             this.screen = screen;
-            this.widget = widget;
+            this.widgets = widgets;
         }
 
         @Override
         public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
-            this.widget.setPosition(this.screen.width / 2 - ROW_WIDTH / 2, this.getContentY());
-            this.widget.extractRenderState(graphics);
+            int x = this.screen.width / 2 - ROW_WIDTH / 2;
+            for (AbstractWidget widget : this.widgets) {
+                widget.setPosition(x, this.getContentY());
+                widget.extractRenderState(graphics);
+                x += widget.getWidth() + WIDGET_GAP;
+            }
         }
 
         @Override
         public List<? extends GuiEventListener> children() {
-            return List.of(this.widget);
+            return this.widgets;
         }
 
         @Override
         public List<? extends NarratableEntry> narratables() {
-            return List.of(this.widget);
+            return this.widgets;
         }
     }
 

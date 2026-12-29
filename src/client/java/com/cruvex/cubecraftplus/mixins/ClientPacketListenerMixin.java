@@ -1,6 +1,7 @@
 package com.cruvex.cubecraftplus.mixins;
 
 import com.cruvex.cubecraftplus.chat.ChatQueryManager;
+import com.cruvex.cubecraftplus.chat.ServerMessageHider;
 import com.cruvex.cubecraftplus.debug.ChatDump;
 import com.cruvex.cubecraftplus.debug.SignalProbe;
 import com.cruvex.cubecraftplus.events.HudEvents;
@@ -80,7 +81,8 @@ public class ClientPacketListenerMixin {
             target = "Lnet/minecraft/client/multiplayer/chat/ChatListener;handleSystemMessage(Lnet/minecraft/network/chat/Component;Z)V"))
     private void onHandleSystemChat(ClientboundSystemChatPacket packet, CallbackInfo ci) {
         ChatDump.onServerMessage(packet.content());
-        if (ChatQueryManager.getInstance().onServerMessage(packet.content())) {
+        if (ChatQueryManager.getInstance().onServerMessage(packet.content())
+                || ServerMessageHider.getInstance().onServerMessage(packet.content())) {
             ci.cancel();
         }
     }
